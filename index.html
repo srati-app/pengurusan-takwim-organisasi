@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Buku Digital Pengurusan Takwim &amp; Organisasi 2027 — SRATI</title>
+  <title>Buku Digital Pengurusan Takwim &amp; Organisasi 2027 — Sekolah Rendah Agama Tarbiyyah Islamiyah</title>
 
   <!-- Google Fonts: Playfair Display (Kulit Eksekutif) & Inter (Antaramuka Jelas) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -155,6 +155,11 @@
     .gold-btn:active {
       transform: translateY(1px);
     }
+    .gold-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
 
     .ribbon-bookmark {
       background: linear-gradient(180deg, #9f1d2f 0%, #c82a3f 65%, #7c1422 100%);
@@ -253,6 +258,15 @@
       cursor: none;
     }
 
+    /* Animasi pusing untuk ikon segerak awan */
+    @keyframes spin360 {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      animation: spin360 1s linear infinite;
+    }
+
     /* Bar tatal kemas */
     .nice-scroll::-webkit-scrollbar {
       width: 8px;
@@ -290,10 +304,17 @@
     <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full opacity-15 blur-3xl" style="background: var(--brand-accent);"></div>
 
     <!-- Bar tindakan atas yang ringan pada skrin kulit -->
-    <div class="w-full max-w-5xl flex items-center justify-between mb-4 sm:mb-6 relative z-10">
-      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amber-300/25 text-amber-100 text-xs font-medium">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>Edisi Digital Rasmi</span>
+    <div class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6 relative z-10">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amber-300/25 text-amber-100 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Edisi Digital Rasmi</span>
+        </div>
+        <!-- Lencana Status Awan Google -->
+        <button id="coverCloudBadge" type="button" title="Status Sistem Awan Google" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-amber-100/90 text-xs font-medium transition">
+          <span id="coverCloudDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="coverCloudText">Mod Lokal</span>
+        </button>
       </div>
       <div class="flex items-center gap-2">
         <button id="coverThemeBtn" type="button" title="Tukar Mod Terang/Gelap" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 transition">
@@ -307,7 +328,7 @@
     </div>
 
     <!-- Mockup Kulit Buku Diari Hardcover -->
-    <div id="bookMockup" class="book-mockup relative w-full max-w-[440px] sm:max-w-[500px] md:max-w-[540px] rounded-l-lg rounded-r-2xl flex overflow-hidden">
+    <div id="bookMockup" class="book-mockup relative w-full max-w-[440px] sm:max-w-[500px] md:max-w-[550px] rounded-l-lg rounded-r-2xl flex overflow-hidden">
       <!-- Riben Penanda Muka Surat Emas/Merah -->
       <div class="ribbon-bookmark absolute top-0 right-10 sm:right-14 w-6 sm:w-7 h-16 sm:h-20 z-20"></div>
 
@@ -337,13 +358,13 @@
           <!-- Lencana / Logo Sekolah -->
           <div class="flex justify-center mb-4">
             <div id="coverLogoWrap" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-amber-300/60 bg-black/25 p-1.5 flex items-center justify-center shadow-lg">
-              <!-- Diisi melalui JS (SVG Rasmi atau Logo Muat Naik) -->
+              <!-- Diisi melalui JS (SVG Rasmi atau Logo Muat Naik / Google Drive) -->
             </div>
           </div>
 
           <!-- Tajuk Utama (Gold Foil) -->
           <h1 id="coverTitle" class="font-serif text-2xl sm:text-3xl md:text-[32px] font-bold leading-tight gold-foil mb-3">
-            Buku Digital Pengurusan Takwim dan Organisasi
+            Buku Digital Pengurusan Takwim &amp; Organisasi
           </h1>
 
           <!-- Lencana Tahun 2027 -->
@@ -357,13 +378,16 @@
           <h2 id="coverSchool" class="text-sm sm:text-base font-bold text-amber-50 tracking-wide uppercase mb-1.5">
             Sekolah Rendah Agama Tarbiyyah Islamiyah
           </h2>
-          <p id="coverSubtitle" class="text-xs sm:text-sm text-amber-100/80 italic mb-7">
+          <p id="coverSubtitle" class="text-xs sm:text-sm text-amber-100/80 italic mb-5">
             “Berilmu, Beramal, Berjihad”
           </p>
 
+          <!-- Kiraan Mundur Mesyuarat (muncul automatik jika tarikh aktif) -->
+          <div id="coverMeetingPill" class="hidden mb-5 px-3.5 py-2 rounded-xl bg-black/25 border border-amber-300/35 text-[11px] sm:text-xs text-amber-100 leading-snug"></div>
+
           <!-- Butang Utama BUKA -->
           <div class="flex flex-col items-center gap-3">
-            <button id="openBookBtn" type="button" class="gold-btn w-full sm:w-auto min-w-[210px] px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base tracking-wide inline-flex items-center justify-center gap-2.5 transition cursor-pointer">
+            <button id="openBookBtn" type="button" class="gold-btn w-full sm:w-auto min-w-[215px] px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base tracking-wide inline-flex items-center justify-center gap-2.5 transition cursor-pointer">
               <span id="openBookIcon"></span>
               <span>Buka Buku Digital</span>
             </button>
@@ -377,7 +401,7 @@
 
     <!-- Nota bawah kecil -->
     <p id="coverFooterText" class="mt-6 text-center text-xs text-amber-100/60 max-w-md relative z-10">
-      Boleh diakses melalui telefon pintar, tablet, dan komputer. Menyokong paparan PDF tajam, zoom serta carian kata kunci.
+      Boleh diakses melalui telefon pintar, tablet, dan komputer. Menyokong penyegerakan awan Google Script, paparan PDF tajam, zoom serta carian kata kunci.
     </p>
   </section>
 
@@ -397,7 +421,7 @@
           </button>
           <div class="min-w-0">
             <h1 id="headerTitle" class="font-serif text-xs sm:text-[15px] md:text-lg font-bold text-amber-50 leading-snug sm:leading-tight line-clamp-2 sm:block sm:truncate">
-              Buku Digital Pengurusan Takwim dan Organisasi 2027
+              Buku Digital Pengurusan Takwim &amp; Organisasi 2027
             </h1>
             <p id="headerSchool" class="text-[11px] sm:text-xs text-amber-200/80 truncate">
               Sekolah Rendah Agama Tarbiyyah Islamiyah
@@ -405,8 +429,13 @@
           </div>
         </div>
 
-        <!-- Kanan: Butang Utiliti -->
+        <!-- Kanan: Butang Utiliti & Segerak Awan -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="libSyncCloudBtn" type="button" title="Segerakkan data terkini daripada Awan Google" class="p-2 sm:px-2.5 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 inline-flex items-center gap-1.5 text-xs font-medium transition">
+            <span id="libCloudDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="libSyncIcon"></span>
+            <span id="libSyncLabel" class="hidden md:inline">Segerak</span>
+          </button>
           <button id="libThemeBtn" type="button" title="Tukar Mod Terang/Gelap" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 transition">
             <span id="libThemeIcon"></span>
           </button>
@@ -420,13 +449,26 @@
 
     <!-- Kandungan Utama -->
     <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+      <!-- Sepanduk Pengumuman / Nota Mesyuarat Rasmi (disegerakkan dari awan) -->
+      <div id="libAnnouncementBanner" class="hidden mb-5 rounded-2xl px-4 py-3.5 border flex items-start gap-3 text-xs sm:text-sm animate-in" style="background-color: var(--paper-card); border-color: var(--brand-accent);">
+        <div class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5" id="announceIcon"></div>
+        <div class="min-w-0 flex-1">
+          <div id="announceHeading" class="font-bold text-xs uppercase tracking-wider mb-0.5" style="color: var(--brand-accent-dark);">Makluman Rasmi Pengurusan</div>
+          <p id="announceText" class="leading-relaxed opacity-90"></p>
+        </div>
+      </div>
+
       <!-- Notis Bar Admin Aktif (hanya muncul bila Admin log masuk) -->
       <div id="adminActiveBanner" class="hidden mb-5 rounded-xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm" style="background: rgba(212, 175, 55, 0.14); border-color: rgba(212, 175, 55, 0.5);">
         <div class="flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-200">
           <span id="adminBannerShield"></span>
-          <span>Mod Pentadbir Aktif — Anda boleh mengurus bahagian, susunan dan fail PDF.</span>
+          <span>Mod Pentadbir Aktif — <span id="adminCloudStatusInline">Urus bahagian, susunan dan awan Google.</span></span>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="bannerCloudTabBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs transition inline-flex items-center gap-1">
+            <span id="bannerCloudIcon"></span>
+            <span>Sistem Awan</span>
+          </button>
           <button id="bannerOpenAdminBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition">
             Panel Admin
           </button>
@@ -475,10 +517,10 @@
     <!-- Kaki Halaman -->
     <footer class="mt-auto border-t py-4 px-4 text-center text-xs opacity-75" style="border-color: var(--paper-border); background-color: var(--paper-card);">
       <p id="libFooterText" class="font-medium">
-        © 2027 Sekolah Rendah Agama Tarbiyyah Islamiyah • Buku Digital Pengurusan Takwim dan Organisasi
+        © 2027 Sekolah Rendah Agama Tarbiyyah Islamiyah • Buku Digital Pengurusan Takwim &amp; Organisasi 2027
       </p>
-      <p class="text-[11px] opacity-75 mt-1">
-        Tip: Klik ikon <span class="font-semibold">Admin</span> untuk memuat naik pecahan PDF Canva, menyusun semula tajuk, atau mengeksport tetapan ke GitHub Pages.
+      <p id="libSyncMetaFooter" class="text-[11px] opacity-75 mt-1">
+        Tip: Klik ikon <span class="font-semibold">Admin</span> untuk menyambung Sistem Awan Google, memuat naik PDF ke Google Drive, dan menyusun tajuk.
       </p>
     </footer>
   </section>
@@ -508,6 +550,7 @@
           <button id="modeContinuousBtn" type="button" class="px-2.5 py-1 rounded-md transition">Semua</button>
           <button id="modeSingleBtn" type="button" class="px-2.5 py-1 rounded-md transition">1 Muka</button>
         </div>
+        <button id="switchToDriveBtn" type="button" title="Tukar ke Paparan Google Drive Embed" class="hidden px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition">Drive</button>
         <button id="laserToggleBtn" type="button" title="Penunjuk Laser Pembentangan" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
         <button id="viewerNotesBtn" type="button" title="Catatan Guru" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
         <button id="fullscreenBtn" type="button" title="Skrin Penuh Pembentangan" class="hidden sm:inline-flex p-2 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
@@ -528,7 +571,6 @@
           <span class="text-slate-300">/ <span id="pageCountLabel">0</span></span>
         </div>
         <button id="nextPageBtn" type="button" title="Muka Seterusnya" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 transition"></button>
-        <!-- Toggle cepat mod untuk skrin telefon -->
         <button id="mobileModeToggleBtn" type="button" class="sm:hidden ml-1 px-2 py-1 rounded-md bg-white/10 border border-white/15 text-[10px] font-semibold text-amber-200">
           Semua
         </button>
@@ -597,14 +639,19 @@
         <!-- Bekas Google Drive Embed Fallback -->
         <div id="gdriveWrapper" class="hidden w-full h-full flex flex-col">
           <div class="mb-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] sm:text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2">
-            <span>Mod Google Drive Embed: Gunakan butang zoom &amp; carian terbina di dalam tetingkap Google Drive di bawah.</span>
-            <a id="gdriveDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-amber-300 hover:text-amber-200">Buka Penuh di Drive</a>
+            <span>Mod Google Drive Embed: Pantas untuk fail besar.</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="loadPdfJsFromCloudBtn" type="button" class="hidden px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] transition inline-flex items-center gap-1">
+                <span>Mod Carian &amp; Laser (PDF.js)</span>
+              </button>
+              <a id="gdriveDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-amber-300 hover:text-amber-200">Buka Penuh di Drive</a>
+            </div>
           </div>
           <iframe id="gdriveIframe" class="w-full flex-1 min-h-[70vh] rounded-xl bg-white border border-white/15" allow="autoplay"></iframe>
         </div>
       </div>
 
-      <!-- Butang Terapung Bawah untuk Mod 1 Muka (Mudah di Telefon & Projektor) -->
+      <!-- Butang Terapung Bawah untuk Mod 1 Muka -->
       <div id="singleModeFloatNav" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2 rounded-full bg-slate-900/90 border border-amber-400/35 backdrop-blur-md shadow-2xl">
         <button id="floatPrevBtn" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/25 transition"></button>
         <span id="floatPageLabel" class="text-xs font-bold text-amber-200 min-w-[68px] text-center">Muka 1 / 1</span>
@@ -627,14 +674,13 @@
         <button id="closeNotesBtn" type="button" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
       </div>
 
-      <!-- Tab Catatan Semasa vs Umum -->
       <div class="p-3 border-b flex gap-2" style="border-color: var(--paper-border);">
         <button id="noteTabGeneral" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition">Catatan Umum</button>
         <button id="noteTabSection" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition">Bahagian Semasa</button>
       </div>
 
       <div class="p-4 flex-1 flex flex-col overflow-hidden">
-        <label id="noteContextLabel" class="text-xs font-semibold opacity-75 mb-2">Mesyuarat Guru 30 Disember 2026 — Catatan Umum</label>
+        <label id="noteContextLabel" class="text-xs font-semibold opacity-75 mb-2">Catatan Umum — Takwim &amp; Organisasi 2027</label>
         <textarea id="noteTextarea" placeholder="Tulis nota penting, tarikh pindaan, nama ahli jawatankuasa atau peringatan di sini..." class="flex-1 w-full p-3.5 rounded-xl border text-sm leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-amber-400/70" style="background-color: var(--paper-bg); border-color: var(--paper-border); color: var(--ink);"></textarea>
         <p class="text-[11px] opacity-65 mt-2 flex items-center justify-between">
           <span id="noteSavedStatus">Auto-simpan aktif</span>
@@ -655,7 +701,7 @@
 
 
   <!-- =========================================================
-       MODAL KATA LALUAN ADMIN (24524)
+       MODAL KATA LALUAN ADMIN (ASAL: 24524 / AWAN)
        ========================================================= -->
   <div id="passwordModal" class="hidden fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="passwordCard" class="w-full max-w-sm rounded-2xl shadow-2xl border overflow-hidden animate-in" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
@@ -663,12 +709,12 @@
         <button id="closePassModalBtn" type="button" class="absolute top-3 right-3 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"></button>
         <div id="passShieldIcon" class="w-12 h-12 rounded-full mx-auto mb-2.5 flex items-center justify-center border border-amber-300/50 bg-black/25 text-amber-300"></div>
         <h3 class="font-serif text-lg font-bold">Akses Panel Pentadbir</h3>
-        <p class="text-xs text-amber-100/80 mt-0.5">Masukkan kata laluan admin untuk mengurus dokumen</p>
+        <p id="passModalHint" class="text-xs text-amber-100/80 mt-0.5">Masukkan kata laluan admin untuk mengurus dokumen</p>
       </div>
 
       <form id="passwordForm" class="p-5 space-y-4">
         <div class="relative">
-          <input id="adminPasswordInput" type="password" inputmode="numeric" autocomplete="off" placeholder="•••••" class="w-full text-center tracking-[0.45em] text-xl font-bold py-3 px-10 rounded-xl border focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border); color: var(--ink);" />
+          <input id="adminPasswordInput" type="password" inputmode="text" autocomplete="off" placeholder="•••••" class="w-full text-center tracking-[0.4em] text-xl font-bold py-3 px-10 rounded-xl border focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border); color: var(--ink);" />
           <button id="togglePassVisBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"></button>
         </div>
 
@@ -692,7 +738,7 @@
           <button type="button" data-pin="del" class="pin-btn py-2.5 rounded-xl border text-xs font-semibold hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">Padam</button>
         </div>
 
-        <button type="submit" class="gold-btn w-full py-3 rounded-xl font-bold text-sm transition">
+        <button id="passSubmitBtn" type="submit" class="gold-btn w-full py-3 rounded-xl font-bold text-sm transition">
           Log Masuk Admin
         </button>
       </form>
@@ -701,7 +747,7 @@
 
 
   <!-- =========================================================
-       PANEL PENGURUSAN ADMIN (FULL-FEATURED)
+       PANEL PENGURUSAN ADMIN (FULL-FEATURED + SISTEM AWAN GOOGLE)
        ========================================================= -->
   <div id="adminModal" class="hidden fixed inset-0 z-[80] bg-black/65 backdrop-blur-sm flex items-center justify-center sm:p-4 md:p-6">
     <div class="w-full h-full sm:h-[92vh] sm:max-w-5xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl border animate-in" style="background-color: var(--paper-bg); border-color: var(--paper-border); color: var(--ink);">
@@ -711,10 +757,14 @@
           <div id="adminHeaderIcon" class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-300 flex items-center justify-center shrink-0"></div>
           <div class="min-w-0">
             <h2 class="font-serif font-bold text-base sm:text-lg truncate">Panel Pentadbir Buku Digital</h2>
-            <p class="text-[11px] text-amber-200/80 truncate">Urus bahagian, susunan, PDF pecahan &amp; kulit buku 2027</p>
+            <p class="text-[11px] text-amber-200/80 truncate">Urus bahagian, PDF Google Drive, kulit buku &amp; Sistem Awan Google</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <button id="adminPushNowBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600/85 hover:bg-emerald-500 border border-emerald-300/40 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+            <span id="adminPushIcon"></span>
+            <span class="hidden sm:inline">Hantar ke Awan</span>
+          </button>
           <button id="adminLockBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-500/25 hover:bg-red-500/40 border border-red-300/40 text-red-100 text-xs font-semibold transition">
             Kunci
           </button>
@@ -723,15 +773,19 @@
       </div>
 
       <!-- Tab Navigasi Admin -->
-      <div class="px-3 sm:px-6 pt-2.5 border-b flex gap-1.5 overflow-x-auto no-scrollbar shrink-0" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+      <div class="px-3 sm:px-6 pt-2.5 border-b flex gap-1 overflow-x-auto no-scrollbar shrink-0" style="background-color: var(--paper-card); border-color: var(--paper-border);">
         <button data-admin-tab="sections" type="button" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
           Kandungan &amp; Susunan
         </button>
         <button data-admin-tab="cover" type="button" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
           Kulit Buku &amp; Identiti
         </button>
+        <button data-admin-tab="cloud" type="button" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap inline-flex items-center gap-1.5">
+          <span>Sistem Awan (Google)</span>
+          <span id="adminTabCloudDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        </button>
         <button data-admin-tab="backup" type="button" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
-          Sandaran &amp; GitHub Pages
+          Sandaran &amp; JSON
         </button>
       </div>
 
@@ -777,12 +831,12 @@
                 <input id="cfgYear" type="text" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
               </div>
               <div>
-                <label class="block text-xs font-semibold mb-1">Tarikh Mesyuarat (Untuk Kiraan Mundur)</label>
+                <label class="block text-xs font-semibold mb-1">Tarikh Mesyuarat (Kiraan Mundur)</label>
                 <input id="cfgMeetingDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold mb-1">Nota Mesyuarat pada Kulit</label>
-                <input id="cfgMeetingNote" type="text" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+                <label class="block text-xs font-semibold mb-1">Pengumuman / Nota Mesyuarat Rasmi (dipapar kepada semua guru)</label>
+                <input id="cfgMeetingNote" type="text" placeholder="cth: Mesyuarat Guru Pertama diadakan pada 30 Disember 2026 jam 8.30 pagi di Dewan SRATI." class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold mb-1">Motto / Slogan</label>
@@ -811,17 +865,18 @@
 
             <!-- Logo Sekolah -->
             <div>
-              <label class="block text-xs font-semibold mb-1">Pautan Logo Sekolah (Pilihan — kosongkan untuk lencana SVG rasmi)</label>
+              <label class="block text-xs font-semibold mb-1">Logo Sekolah (Muat naik ke Google Drive jika Awan aktif, atau pautan URL)</label>
               <div class="flex flex-col sm:flex-row gap-2">
                 <input id="cfgLogoUrl" type="url" placeholder="https://... atau images/logo.png" class="flex-1 px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
-                <label class="cursor-pointer px-4 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-amber-50 dark:hover:bg-slate-800 transition shrink-0" style="border-color: var(--paper-border);">
-                  <span>Muat Naik Imej</span>
+                <label id="cfgLogoUploadLabel" class="cursor-pointer px-4 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-amber-50 dark:hover:bg-slate-800 transition shrink-0" style="border-color: var(--paper-border);">
+                  <span id="cfgLogoUploadText">Muat Naik Imej</span>
                   <input id="cfgLogoFileInput" type="file" accept="image/*" class="hidden" />
                 </label>
                 <button id="cfgClearLogoBtn" type="button" class="px-3 py-2.5 rounded-xl border text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition shrink-0" style="border-color: var(--paper-border);">
                   Guna SVG Asal
                 </button>
               </div>
+              <p class="text-[10px] opacity-65 mt-1">Jika Sistem Awan Google bersambung, imej logo akan terus dimuat naik ke folder Google Drive sekolah supaya semua guru dapat melihatnya.</p>
             </div>
 
             <div class="pt-2 flex justify-end">
@@ -832,29 +887,152 @@
           </div>
         </div>
 
-        <!-- TAB 3: SANDARAN & GITHUB PAGES -->
-        <div id="adminTabBackup" class="hidden space-y-4 max-w-3xl">
-          <!-- Kad Penting: Cara Simpan Multi-Peranti -->
-          <div class="rounded-2xl p-4 sm:p-5 border" style="background-color: var(--paper-card); border-color: var(--brand-accent);">
-            <h3 class="font-bold text-sm sm:text-base mb-1.5">Panduan Edaran kepada Semua Guru (GitHub Pages / Laman Rasmi)</h3>
-            <p class="text-xs sm:text-sm opacity-80 leading-relaxed mb-3">
-              PDF yang dimuat naik terus di pelayar akan disimpan dalam memori peranti ini sahaja (<strong>IndexedDB</strong> — sesuai untuk simpanan luar talian &amp; pembentangan laptop anda). Untuk memastikan <strong>semua guru</strong> di telefon masing-masing melihat susunan tajuk dan fail PDF yang sama:
-            </p>
-            <ol class="text-xs space-y-1.5 list-decimal list-inside opacity-90 mb-3">
-              <li>Letakkan pecahan PDF yang telah dimampatkan di dalam folder <code class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 font-mono">pdf/</code> di repositori GitHub anda.</li>
-              <li>Di panel admin, pilih sumber <strong>Pautan PDF / Laluan Fail</strong> dan isi contohnya <code class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 font-mono">pdf/01-takwim-2027.pdf</code> (atau pautan penuh Google Drive).</li>
-              <li>Klik <strong>Eksport tetapan-buku-2027.json</strong> di bawah dan muat naik fail JSON itu bersebelahan <code class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 font-mono">index.html</code>. Aplikasi akan membacanya secara automatik!</li>
-            </ol>
-            <pre class="text-[11px] font-mono p-3 rounded-xl bg-slate-900 text-amber-200 overflow-x-auto leading-relaxed">buku-pengurusan-2027/
-├── index.html                   (fail ini)
-├── tetapan-buku-2027.json       (hasil eksport admin)
-└── pdf/
-    ├── 01-profil-sekolah.pdf
-    ├── 02-carta-organisasi.pdf
-    └── 03-takwim-2027.pdf</pre>
+        <!-- TAB 3: SISTEM AWAN (GOOGLE APPS SCRIPT + SHEETS + DRIVE) -->
+        <div id="adminTabCloud" class="hidden space-y-5 max-w-4xl">
+          <!-- Kad Status Sambungan Awan -->
+          <div class="rounded-2xl p-4 sm:p-5 border space-y-4" style="background-color: var(--paper-card); border-color: var(--brand-accent);">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3" style="border-color: var(--paper-border);">
+              <div class="flex items-center gap-3">
+                <div id="cloudStatusIconWrap" class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0"></div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-base">Sambungan Sistem Awan Google</h3>
+                    <span id="cloudModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Mod Lokal</span>
+                  </div>
+                  <p id="cloudStatusDesc" class="text-xs opacity-75 mt-0.5">Belum disambungkan ke Google Apps Script. Data disimpan dalam pelayar ini sahaja.</p>
+                </div>
+              </div>
+              <div id="cloudQuickLinks" class="hidden flex flex-wrap gap-2 shrink-0">
+                <a id="cloudSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">Buka Google Sheet</a>
+                <a id="cloudFolderLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">Buka Folder Drive</a>
+              </div>
+            </div>
+
+            <!-- Notis Mod Native Apps Script -->
+            <div id="cloudNativeNotice" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-300/60 text-xs text-emerald-900 dark:text-emerald-100 leading-relaxed">
+              <strong>Hebat!</strong> Aplikasi ini sedang berjalan terus di dalam persekitaran <strong>Google Apps Script</strong> (`google.script.run`). Semua simpanan tetapan dan muat naik PDF/Logo bersambung secara automatik ke Google Sheets &amp; Google Drive akaun anda tanpa perlu mengisi URL luar.
+            </div>
+
+            <!-- Medan URL Web App (untuk GitHub Pages / Fail HTML Lokal) -->
+            <div id="cloudUrlSection" class="space-y-2.5">
+              <label class="block text-xs font-semibold">URL Web App Google Apps Script (berakhir dengan <code class="px-1 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 font-mono">/exec</code>)</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="cloudGasUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+                <button id="testCloudBtn" type="button" class="px-4 py-2.5 rounded-xl border text-xs font-bold hover:bg-amber-50 dark:hover:bg-slate-800 transition shrink-0" style="border-color: var(--paper-border);">
+                  Uji Sambungan
+                </button>
+                <button id="saveCloudUrlBtn" type="button" class="gold-btn px-4 py-2.5 rounded-xl text-xs font-bold transition shrink-0">
+                  Simpan &amp; Sambung
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] opacity-75">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input id="cloudAutoSyncToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-700 rounded" />
+                  <span class="font-medium">Auto-hantar perubahan Admin ke Google Sheets</span>
+                </label>
+                <span id="cloudLastSyncLabel">Belum pernah disegerakkan</span>
+              </div>
+            </div>
+
+            <!-- Butang Segerak Manual -->
+            <div class="pt-2 border-t flex flex-wrap gap-2" style="border-color: var(--paper-border);">
+              <button id="cloudPullBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+                <span id="cloudPullIcon"></span>
+                <span>Tarik Data dari Awan (Muat Turun)</span>
+              </button>
+              <button id="cloudPushBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+                <span id="cloudPushIcon"></span>
+                <span>Hantar Data ke Awan (Muat Naik)</span>
+              </button>
+              <button id="cloudDisconnectBtn" type="button" class="hidden px-4 py-2 rounded-xl border border-red-300/60 text-red-600 dark:text-red-400 text-xs font-semibold hover:bg-red-50 dark:hover:bg-red-900/20 transition ml-auto">
+                Putus Sambungan
+              </button>
+            </div>
           </div>
 
-          <!-- Eksport & Import JSON -->
+          <!-- Tukar Kata Laluan Admin Awan -->
+          <div id="cloudPassSection" class="hidden rounded-2xl p-4 sm:p-5 border space-y-3" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+            <h4 class="font-bold text-sm">Keselamatan: Tukar Kata Laluan Admin di Google Script</h4>
+            <p class="text-xs opacity-75">Kata laluan disimpan selamat dalam <code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">PropertiesService</code> pelayan Google (bukan dalam fail HTML/JSON awam).</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="newCloudPassInput" type="password" placeholder="Kata laluan baharu (min 4 aksara)" class="px-3 py-2 rounded-xl border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+              <input id="confirmCloudPassInput" type="password" placeholder="Sahkan kata laluan baharu" class="px-3 py-2 rounded-xl border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+              <button id="changeCloudPassBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+                Kemas Kini Kata Laluan
+              </button>
+            </div>
+          </div>
+
+          <!-- Panduan & Penjana Kod Backend Code.gs -->
+          <div class="rounded-2xl p-4 sm:p-5 border space-y-4" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3" style="border-color: var(--paper-border);">
+              <div>
+                <h3 class="font-bold text-base">Kod Backend Google Apps Script (<code class="font-mono text-amber-700 dark:text-amber-300">Code.gs</code>)</h3>
+                <p class="text-xs opacity-75">Salin &amp; tampal kod ini ke Google Apps Script untuk membina pangkalan data Sheets + storan PDF Google Drive secara automatik.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button id="copyGasCodeBtn" type="button" class="gold-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                  Salin Kod Code.gs
+                </button>
+                <button id="downloadGasCodeBtn" type="button" class="px-3.5 py-2 rounded-xl border text-xs font-bold hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">
+                  Muat Turun (.gs)
+                </button>
+              </div>
+            </div>
+
+            <!-- 2 Pilihan Hosting -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl border space-y-1.5" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
+                <div class="font-bold text-emerald-800 dark:text-emerald-300">Pilihan A — 100% Di Google Apps Script (Paling Mudah)</div>
+                <ol class="list-decimal list-inside space-y-1 opacity-85 leading-relaxed">
+                  <li>Buka <strong>script.google.com</strong> → <em>New Project</em> (atau dalam Google Sheet: <em>Extensions → Apps Script</em>).</li>
+                  <li>Gantikan isi <strong>Code.gs</strong> dengan kod di bawah.</li>
+                  <li>Tambah fail HTML baharu bernama <strong>index</strong> dan tampal keseluruhan kod aplikasi HTML ini.</li>
+                  <li>Pilih fungsi <strong>setupAwal</strong> dan klik <em>Run</em> (luluskan kebenaran Google).</li>
+                  <li>Klik <em>Deploy → New Deployment → Web app</em> (Execute as: <strong>Me</strong>, Who has access: <strong>Anyone</strong>). Kongsi pautan <code class="font-mono">/exec</code> kepada semua guru!</li>
+                </ol>
+              </div>
+              <div class="p-3.5 rounded-xl border space-y-1.5" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
+                <div class="font-bold text-sky-800 dark:text-sky-300">Pilihan B — GitHub Pages / Hosting Sendiri + Awan Google</div>
+                <ol class="list-decimal list-inside space-y-1 opacity-85 leading-relaxed">
+                  <li>Lakukan langkah 1, 2, 4 dan 5 daripada Pilihan A (tidak perlu tambah fail HTML dalam Apps Script).</li>
+                  <li>Salin pautan Web App (<code class="font-mono">https://script.google.com/macros/s/.../exec</code>).</li>
+                  <li>Tampal pautan itu di kotak <strong>URL Web App</strong> di atas, klik <strong>Simpan &amp; Sambung</strong>.</li>
+                  <li>Untuk edaran guru melalui GitHub Pages: klik tab <strong>Sandaran &amp; JSON</strong> → eksport <code class="font-mono">tetapan-buku-2027.json</code> (URL awan disertakan automatik, kata laluan tidak disertakan!).</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Paparan Kod Code.gs -->
+            <div class="relative">
+              <div class="flex items-center justify-between px-3 py-2 rounded-t-xl bg-slate-950 text-slate-300 text-[11px] font-mono border border-slate-700 border-b-0">
+                <span>Code.gs — Sistem Awan SRATI 2027</span>
+                <span class="text-amber-300">Kata Laluan Asal: 24524</span>
+              </div>
+              <pre id="gasCodePreview" class="p-4 rounded-b-xl bg-slate-900 text-emerald-200 text-[11px] font-mono overflow-x-auto max-h-80 nice-scroll border border-slate-700 leading-relaxed select-all"></pre>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/25 border border-amber-300/60 text-[11px] sm:text-xs text-amber-900 dark:text-amber-100 leading-relaxed">
+              <strong>Nota Penting Akaun Sekolah (MOE DELIMa):</strong> Sesetengah domain pendidikan mengehadkan tetapan perkongsian <em>“Anyone with the link”</em>. Jika berlaku sekatan semasa muat naik PDF/Logo, gunakan akaun Gmail rasmi sekolah atau kongsikan fail secara manual di Google Drive dan tampal pautan tersebut.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: SANDARAN & GITHUB PAGES -->
+        <div id="adminTabBackup" class="hidden space-y-4 max-w-3xl">
+          <div class="rounded-2xl p-4 sm:p-5 border" style="background-color: var(--paper-card); border-color: var(--brand-accent);">
+            <h3 class="font-bold text-sm sm:text-base mb-1.5">Panduan Edaran Fail JSON (GitHub Pages / Sandaran Luar Talian)</h3>
+            <p class="text-xs sm:text-sm opacity-80 leading-relaxed mb-3">
+              Apabila anda mengeksport <code class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 font-mono">tetapan-buku-2027.json</code>, aplikasi ini turut menyertakan <strong>URL Web App Google Script</strong> (tanpa kata laluan admin) supaya setiap guru yang membuka laman GitHub Pages terus bersambung secara automatik ke sistem awan sekolah.
+            </p>
+            <pre class="text-[11px] font-mono p-3 rounded-xl bg-slate-900 text-amber-200 overflow-x-auto leading-relaxed">buku-pengurusan-2027/
+├── index.html                   (fail ini)
+├── tetapan-buku-2027.json       (hasil eksport admin + URL awan)
+└── pdf/                         (pilihan jika tidak guna Google Drive)
+    ├── 01-profil-sekolah.pdf
+    └── 02-takwim-2027.pdf</pre>
+          </div>
+
           <div class="rounded-2xl p-4 sm:p-5 border grid grid-cols-1 sm:grid-cols-2 gap-3" style="background-color: var(--paper-card); border-color: var(--paper-border);">
             <button id="exportJsonBtn" type="button" class="gold-btn py-3 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition">
               <span id="exportJsonIcon"></span>
@@ -873,15 +1051,14 @@
             </button>
           </div>
 
-          <!-- Storan Peranti & Reset -->
           <div class="rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: var(--paper-card); border-color: var(--paper-border);">
             <div>
-              <h4 class="font-bold text-sm">Storan Fail PDF Tempatan (IndexedDB)</h4>
+              <h4 class="font-bold text-sm">Storan Fail PDF Tempatan &amp; Cache Awan (IndexedDB)</h4>
               <p id="storageStatsLabel" class="text-xs opacity-75 mt-0.5">Mengira penggunaan storan...</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button id="clearLocalPdfsBtn" type="button" class="px-3.5 py-2 rounded-xl border border-amber-400/50 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-50 dark:hover:bg-amber-900/20 transition">
-                Kosongkan PDF Lokal
+                Kosongkan Cache Lokal
               </button>
               <button id="resetAllDefaultBtn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">
                 Reset Semua ke Asal
@@ -895,7 +1072,7 @@
 
 
   <!-- =========================================================
-       MODAL TAMBAH / SUNting BAHAGIAN (ADMIN)
+       MODAL TAMBAH / SUNTING BAHAGIAN (ADMIN)
        ========================================================= -->
   <div id="sectionModal" class="hidden fixed inset-0 z-[95] bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-xl max-h-[92vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl border animate-in" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
@@ -961,19 +1138,37 @@
         <div class="rounded-xl border p-3.5 space-y-3" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
           <label class="block text-xs font-bold uppercase tracking-wide opacity-80">Sumber Dokumen PDF</label>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-semibold">
-            <button type="button" data-src-type="upload" class="src-type-btn py-2 px-2 rounded-lg border transition">Muat Naik PDF</button>
-            <button type="button" data-src-type="url" class="src-type-btn py-2 px-2 rounded-lg border transition">Pautan / Fail</button>
-            <button type="button" data-src-type="gdrive" class="src-type-btn py-2 px-2 rounded-lg border transition">Google Drive</button>
-            <button type="button" data-src-type="demo" class="src-type-btn py-2 px-2 rounded-lg border transition">PDF Contoh</button>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px] font-semibold">
+            <button type="button" data-src-type="cloud" class="src-type-btn py-2 px-1.5 rounded-lg border transition">Awan (Drive)</button>
+            <button type="button" data-src-type="upload" class="src-type-btn py-2 px-1.5 rounded-lg border transition">Lokal PDF</button>
+            <button type="button" data-src-type="url" class="src-type-btn py-2 px-1.5 rounded-lg border transition">Pautan URL</button>
+            <button type="button" data-src-type="gdrive" class="src-type-btn py-2 px-1.5 rounded-lg border transition">Pautan Drive</button>
+            <button type="button" data-src-type="demo" class="src-type-btn py-2 px-1.5 rounded-lg border transition col-span-2 sm:col-span-1">PDF Contoh</button>
           </div>
 
-          <!-- Panel Muat Naik -->
+          <!-- Panel Muat Naik Terus ke Google Drive melalui Sistem Awan -->
+          <div id="srcPanelCloud" class="hidden space-y-2">
+            <div id="cloudUploadOfflineWarn" class="hidden p-2.5 rounded-lg bg-amber-100 dark:bg-amber-900/35 border border-amber-400/50 text-[11px] text-amber-900 dark:text-amber-100">
+              Sistem Awan Google belum disambungkan. Sila sambungkan di tab <strong>Sistem Awan (Google)</strong> terlebih dahulu, atau gunakan sumber lain buat sementara.
+            </div>
+            <label class="block cursor-pointer border-2 border-dashed rounded-xl p-4 text-center hover:border-emerald-500 transition" style="border-color: var(--paper-border);">
+              <div id="cloudDropIcon" class="w-8 h-8 mx-auto mb-1 text-emerald-600"></div>
+              <p class="text-xs font-semibold">Pilih PDF untuk dimuat naik terus ke Google Drive</p>
+              <p class="text-[10px] opacity-65 mt-0.5">Maksimum disyorkan: 12 MB per fail (untuk fail lebih besar, muat naik manual &amp; tampal di “Pautan Drive”)</p>
+              <input id="secCloudPdfInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+            </label>
+            <div id="secCloudUploadedInfo" class="hidden text-xs px-3 py-2 rounded-lg bg-sky-50 dark:bg-sky-900/30 border border-sky-300/60 text-sky-900 dark:text-sky-100 flex items-center justify-between gap-2">
+              <span id="secCloudUploadedName" class="truncate font-medium"></span>
+              <button id="removeCloudPdfBtn" type="button" class="text-red-600 dark:text-red-400 font-bold shrink-0">Buang</button>
+            </div>
+          </div>
+
+          <!-- Panel Muat Naik Lokal IndexedDB -->
           <div id="srcPanelUpload" class="hidden space-y-2">
             <label class="block cursor-pointer border-2 border-dashed rounded-xl p-4 text-center hover:border-amber-400 transition" style="border-color: var(--paper-border);">
               <div id="uploadDropIcon" class="w-8 h-8 mx-auto mb-1 text-amber-600"></div>
               <p class="text-xs font-semibold">Klik untuk pilih fail PDF daripada peranti</p>
-              <p class="text-[10px] opacity-65 mt-0.5">Disimpan dalam IndexedDB pelayar ini (disyorkan &lt; 25MB per fail)</p>
+              <p class="text-[10px] opacity-65 mt-0.5">Disimpan dalam IndexedDB pelayar peranti ini sahaja (sesuai untuk luar talian)</p>
               <input id="secPdfFileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
             </label>
             <div id="secUploadedInfo" class="hidden text-xs px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-300/60 text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-2">
@@ -985,13 +1180,13 @@
           <!-- Panel URL / Laluan Relatif GitHub -->
           <div id="srcPanelUrl" class="hidden space-y-1.5">
             <input id="secPdfUrlInput" type="text" placeholder="cth: pdf/03-takwim-2027.pdf atau https://..." class="w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-card); border-color: var(--paper-border);" />
-            <p class="text-[10px] opacity-70">Disyorkan untuk GitHub Pages supaya semua guru boleh zoom &amp; cari kata kunci terus.</p>
+            <p class="text-[10px] opacity-70">Sesuai untuk fail PDF di GitHub Pages atau pelayan sekolah yang menyokong zoom &amp; carian kata kunci.</p>
           </div>
 
           <!-- Panel Google Drive -->
           <div id="srcPanelGdrive" class="hidden space-y-1.5">
             <input id="secGdriveInput" type="url" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-card); border-color: var(--paper-border);" />
-            <p class="text-[10px] opacity-70">Pastikan akses Google Drive ditetapkan kepada <strong>Anyone with the link can view</strong>.</p>
+            <p class="text-[10px] opacity-70">Pastikan akses Google Drive ditetapkan kepada <strong>Anyone with the link can view</strong>. Jika Awan Google aktif, guru juga boleh bertukar ke Mod Carian &amp; Laser (PDF.js).</p>
           </div>
 
           <!-- Panel Demo -->
@@ -1006,11 +1201,17 @@
           <span class="text-xs sm:text-sm font-medium">Papar bahagian ini kepada guru-guru</span>
         </label>
 
+        <!-- Status Muat Naik -->
+        <div id="secSaveProgress" class="hidden px-3 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-300/60 text-xs font-semibold text-sky-900 dark:text-sky-100 flex items-center gap-2">
+          <span class="w-4 h-4 rounded-full border-2 border-sky-600 border-t-transparent animate-spin shrink-0"></span>
+          <span id="secSaveProgressText">Menyimpan &amp; menyegerakkan ke awan...</span>
+        </div>
+
         <div class="pt-2 border-t flex items-center justify-end gap-2" style="border-color: var(--paper-border);">
           <button id="cancelSectionBtn" type="button" class="px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">
             Batal
           </button>
-          <button type="submit" class="gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+          <button id="saveSectionSubmitBtn" type="submit" class="gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
             Simpan Bahagian
           </button>
         </div>
@@ -1040,17 +1241,640 @@
 
 
   <!-- =========================================================
-       SKRIP UTAMA APLIKASI
+       TEMPLAT KOD BACKEND GOOGLE APPS SCRIPT (Code.gs)
+       Diletakkan dalam text/plain supaya selamat tanpa masalah escape JS.
+       ========================================================= -->
+  <script type="text/plain" id="gasBackendTemplate">/**
+ * ============================================================================
+ * BACKEND SISTEM AWAN (GOOGLE APPS SCRIPT)
+ * Aplikasi : Buku Digital Pengurusan Takwim & Organisasi 2027
+ * Sekolah  : Sekolah Rendah Agama Tarbiyyah Islamiyah (SRATI)
+ * ============================================================================
+ * Cara Guna:
+ * 1. Buka https://script.google.com -> New Project (atau Google Sheets -> Extensions -> Apps Script).
+ * 2. Tampal keseluruhan kod ini ke dalam fail Code.gs dan simpan (Ctrl+S).
+ * 3. (Pilihan A - 100% Google) Tambah fail HTML bernama "index" dan tampal fail index.html aplikasi.
+ * 4. Pilih fungsi "setupAwal" pada bar atas lalu klik Run (luluskan kebenaran Google).
+ * 5. Klik Deploy -> New Deployment -> Web app:
+ *      - Execute as      : Me
+ *      - Who has access  : Anyone
+ * 6. Salin URL /exec untuk dikongsi kepada guru (Pilihan A) atau tampal dalam Panel Admin HTML (Pilihan B).
+ */
+
+var APP_NAME = 'Buku Digital Pengurusan Takwim & Organisasi 2027';
+var APP_TITLE = 'Buku Digital Pengurusan Takwim & Organisasi';
+var SCHOOL_NAME = 'Sekolah Rendah Agama Tarbiyyah Islamiyah';
+var APP_YEAR = '2027';
+var DEFAULT_ADMIN_PASS = '24524';
+
+var SHEET_FILE_TITLE = 'Pangkalan Data - ' + APP_NAME + ' (SRATI)';
+var DRIVE_FOLDER_NAME = 'Fail PDF & Logo - ' + APP_NAME + ' (SRATI)';
+var MAX_UPLOAD_BYTES = 13 * 1024 * 1024; // 13 MB untuk muat naik terus Web App
+var MAX_PROXY_BYTES = 12 * 1024 * 1024;  // 12 MB untuk penstriman Base64 ke PDF.js
+
+var PROP_SHEET_ID = 'SRATI_SHEET_ID';
+var PROP_FOLDER_ID = 'SRATI_FOLDER_ID';
+var PROP_ADMIN_PASS = 'SRATI_ADMIN_PASSCODE';
+
+var TAB_CONFIG = 'Tetapan';
+var TAB_SECTIONS = 'Bahagian';
+var TAB_LOGS = 'LogAktiviti';
+
+/* --------------------------------------------------------------------------
+   1. FUNGSI PERMULAAN (JALANKAN SEKALI UNTUK BENARKAN AKSES & BINA DB)
+   -------------------------------------------------------------------------- */
+function setupAwal() {
+  var db = ensureDatabase_();
+  var folder = ensureDriveFolder_();
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty(PROP_ADMIN_PASS)) {
+    props.setProperty(PROP_ADMIN_PASS, DEFAULT_ADMIN_PASS);
+  }
+  logActivity_('SETUP_AWAL', 'Pangkalan data & folder Drive disahkan.');
+  Logger.log('=== PENYEDIAAN BERJAYA ===');
+  Logger.log('Aplikasi      : ' + APP_NAME);
+  Logger.log('Google Sheet  : ' + db.ss.getUrl());
+  Logger.log('Folder Drive  : ' + folder.getUrl());
+  Logger.log('Kata Laluan   : ' + getAdminPass_() + ' (boleh ditukar dalam Panel Admin)');
+  return {
+    ok: true,
+    sheetUrl: db.ss.getUrl(),
+    folderUrl: folder.getUrl()
+  };
+}
+
+/* --------------------------------------------------------------------------
+   2. ENDPOINT WEB APP (doGet & doPost)
+   -------------------------------------------------------------------------- */
+function doGet(e) {
+  try {
+    var params = (e && e.parameter) ? e.parameter : {};
+    var action = String(params.action || '').trim();
+    if (action) {
+      return jsonResponse_(routeGet_(action, params));
+    }
+    // Cuba papar aplikasi index.html jika diletakkan sekali dalam projek GAS ini
+    try {
+      return HtmlService.createHtmlOutputFromFile('index')
+        .setTitle(APP_NAME + ' — ' + SCHOOL_NAME)
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=5.0')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    } catch (htmlErr) {
+      return buildStatusPage_();
+    }
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: formatError_(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var body = JSON.parse(raw);
+    var action = String(body.action || '').trim();
+    return jsonResponse_(routePost_(action, body));
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: formatError_(err) });
+  }
+}
+
+function routeGet_(action, params) {
+  if (action === 'ping') return apiPing();
+  if (action === 'getState') return apiGetState();
+  if (action === 'getPdfBase64') return apiGetPdfBase64({ fileId: params.fileId });
+  return { ok: false, error: 'Tindakan GET tidak dikenali: ' + action };
+}
+
+function routePost_(action, body) {
+  if (action === 'ping') return apiPing();
+  if (action === 'getState') return apiGetState();
+  if (action === 'verifyAdmin') return apiVerifyAdmin(body);
+  if (action === 'saveState') return apiSaveState(body);
+  if (action === 'uploadPdf') return apiUploadPdf(body);
+  if (action === 'uploadLogo') return apiUploadLogo(body);
+  if (action === 'deleteDriveFile') return apiDeleteDriveFile(body);
+  if (action === 'changePasscode') return apiChangePasscode(body);
+  if (action === 'getPdfBase64') return apiGetPdfBase64(body);
+  if (action === 'resetDefaults') return apiResetDefaults(body);
+  return { ok: false, error: 'Tindakan POST tidak dikenali: ' + action };
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function buildStatusPage_() {
+  var db = ensureDatabase_();
+  var folder = ensureDriveFolder_();
+  var html = ''
+    + '<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>' + escapeHtml_(APP_NAME) + '</title>'
+    + '<style>body{font-family:system-ui,sans-serif;background:#0b3b2c;color:#fef3c7;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;}'
+    + '.card{max-width:560px;background:#fffdf8;color:#1e293b;border-radius:18px;padding:28px;box-shadow:0 25px 60px rgba(0,0,0,.45);border:2px solid #d4af37;}'
+    + 'h1{margin:0 0 6px;font-size:20px;color:#0b3b2c;}p{font-size:14px;line-height:1.6;}'
+    + '.btn{display:inline-block;margin:6px 6px 0 0;padding:10px 16px;border-radius:10px;background:#0b3b2c;color:#fef3c7;text-decoration:none;font-size:13px;font-weight:700;}</style></head>'
+    + '<body><div class="card">'
+    + '<h1>API Sistem Awan Aktif ✓</h1>'
+    + '<p><strong>' + escapeHtml_(APP_NAME) + '</strong><br>' + escapeHtml_(SCHOOL_NAME) + '</p>'
+    + '<p>Google Apps Script ini sedia menerima sambungan daripada aplikasi HTML anda (Pilihan B). Jika anda mahu aplikasi dibuka terus di pautan ini, tambah fail HTML bernama <strong>index</strong> dalam editor Apps Script.</p>'
+    + '<a class="btn" href="' + db.ss.getUrl() + '" target="_blank">Buka Google Sheet</a>'
+    + '<a class="btn" href="' + folder.getUrl() + '" target="_blank">Buka Folder Drive</a>'
+    + '</div></body></html>';
+  return HtmlService.createHtmlOutput(html).setTitle(APP_NAME);
+}
+
+/* --------------------------------------------------------------------------
+   3. FUNGSI API (BOLEH DIPANGGIL MELALUI REST ATAU google.script.run)
+   -------------------------------------------------------------------------- */
+function apiPing() {
+  var db = ensureDatabase_();
+  var folder = ensureDriveFolder_();
+  var state = readState_(db);
+  return {
+    ok: true,
+    appName: APP_NAME,
+    schoolName: SCHOOL_NAME,
+    sectionCount: state.sections.length,
+    updatedAt: state.updatedAt,
+    sheetUrl: db.ss.getUrl(),
+    folderUrl: folder.getUrl()
+  };
+}
+
+function apiGetState() {
+  var db = ensureDatabase_();
+  var folder = ensureDriveFolder_();
+  return {
+    ok: true,
+    state: readState_(db),
+    sheetUrl: db.ss.getUrl(),
+    folderUrl: folder.getUrl()
+  };
+}
+
+function apiVerifyAdmin(payload) {
+  var pass = String((payload && payload.passcode) || '').trim();
+  if (pass && pass === getAdminPass_()) {
+    return { ok: true, valid: true };
+  }
+  return { ok: false, valid: false, error: 'Kata laluan admin awan tidak tepat.' };
+}
+
+function apiSaveState(payload) {
+  assertAdmin_(payload);
+  var incoming = payload && payload.state ? payload.state : null;
+  if (!incoming || !incoming.config || !Array.isArray(incoming.sections)) {
+    return { ok: false, error: 'Format data tidak sah (config & sections diperlukan).' };
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var db = ensureDatabase_();
+    var folder = ensureDriveFolder_();
+    var saved = writeState_(db, incoming);
+    logActivity_('SIMPAN_TETAPAN', 'Jumlah bahagian: ' + saved.sections.length);
+    return {
+      ok: true,
+      state: saved,
+      sheetUrl: db.ss.getUrl(),
+      folderUrl: folder.getUrl()
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiUploadPdf(payload) {
+  assertAdmin_(payload);
+  var b64 = String((payload && payload.base64) || '');
+  if (!b64) return { ok: false, error: 'Tiada kandungan fail PDF diterima.' };
+  var cleanB64 = b64.indexOf(',') > -1 ? b64.split(',')[1] : b64;
+  var bytes = Utilities.base64Decode(cleanB64);
+  if (bytes.length > MAX_UPLOAD_BYTES) {
+    return { ok: false, error: 'Saiz fail melebihi had 13 MB. Sila mampatkan PDF atau tampal pautan Google Drive manual.' };
+  }
+  var fileName = sanitizeFileName_((payload && payload.fileName) || ('dokumen-' + Date.now() + '.pdf'));
+  if (!/\.pdf$/i.test(fileName)) fileName += '.pdf';
+
+  var folder = ensureDriveFolder_();
+  var blob = Utilities.newBlob(bytes, 'application/pdf', fileName);
+  var file = folder.createFile(blob);
+  var sharingWarning = setPublicView_(file);
+  var fileId = file.getId();
+  logActivity_('MUAT_NAIK_PDF', fileName + ' (' + bytes.length + ' B)');
+
+  return {
+    ok: true,
+    fileId: fileId,
+    fileName: fileName,
+    size: bytes.length,
+    gdriveUrl: 'https://drive.google.com/file/d/' + fileId + '/view?usp=sharing',
+    previewUrl: 'https://drive.google.com/file/d/' + fileId + '/preview',
+    downloadUrl: 'https://drive.google.com/uc?export=download&id=' + fileId,
+    folderUrl: folder.getUrl(),
+    sharingWarning: sharingWarning
+  };
+}
+
+function apiUploadLogo(payload) {
+  assertAdmin_(payload);
+  var b64 = String((payload && payload.base64) || '');
+  if (!b64) return { ok: false, error: 'Tiada fail imej logo diterima.' };
+  var cleanB64 = b64.indexOf(',') > -1 ? b64.split(',')[1] : b64;
+  var bytes = Utilities.base64Decode(cleanB64);
+  if (bytes.length > 3 * 1024 * 1024) {
+    return { ok: false, error: 'Saiz imej logo terlalu besar (maksimum 3 MB).' };
+  }
+  var mime = String((payload && payload.mimeType) || 'image/png');
+  var fileName = sanitizeFileName_((payload && payload.fileName) || ('logo-srati-' + Date.now() + '.png'));
+  var folder = ensureDriveFolder_();
+  var file = folder.createFile(Utilities.newBlob(bytes, mime, fileName));
+  var sharingWarning = setPublicView_(file);
+  var fileId = file.getId();
+  logActivity_('MUAT_NAIK_LOGO', fileName);
+
+  return {
+    ok: true,
+    fileId: fileId,
+    logoUrl: 'https://lh3.googleusercontent.com/d/' + fileId,
+    fallbackUrl: 'https://drive.google.com/uc?export=view&id=' + fileId,
+    sharingWarning: sharingWarning
+  };
+}
+
+function apiDeleteDriveFile(payload) {
+  assertAdmin_(payload);
+  var fileId = String((payload && payload.fileId) || '').trim();
+  if (!/^[a-zA-Z0-9_-]{10,}$/.test(fileId)) {
+    return { ok: false, error: 'ID fail Google Drive tidak sah.' };
+  }
+  try {
+    var folder = ensureDriveFolder_();
+    var file = DriveApp.getFileById(fileId);
+    // Keselamatan: hanya benarkan padam fail dalam folder aplikasi ini sahaja
+    var parents = file.getParents();
+    var inAppFolder = false;
+    while (parents.hasNext()) {
+      if (parents.next().getId() === folder.getId()) {
+        inAppFolder = true;
+        break;
+      }
+    }
+    if (!inAppFolder) {
+      return { ok: false, error: 'Fail ini tidak berada dalam folder rasmi aplikasi dan tidak dipadam.' };
+    }
+    file.setTrashed(true);
+    logActivity_('PADAM_FAIL_DRIVE', file.getName());
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: formatError_(err) };
+  }
+}
+
+function apiGetPdfBase64(payload) {
+  var fileId = String((payload && payload.fileId) || '').trim();
+  if (!/^[a-zA-Z0-9_-]{10,}$/.test(fileId)) {
+    return { ok: false, error: 'ID fail PDF tidak sah.' };
+  }
+  // Keselamatan: pastikan fileId tersenarai dalam jadual Bahagian sebelum diproksikan
+  var db = ensureDatabase_();
+  if (!isFileIdRegistered_(db, fileId)) {
+    return { ok: false, error: 'Fail ini tidak berdaftar dalam Buku Digital.' };
+  }
+  try {
+    var file = DriveApp.getFileById(fileId);
+    var size = file.getSize();
+    if (size > MAX_PROXY_BYTES) {
+      return {
+        ok: false,
+        tooLarge: true,
+        size: size,
+        error: 'Saiz PDF melebihi 12 MB. Gunakan paparan Google Drive Embed untuk pemuatan pantas.'
+      };
+    }
+    var bytes = file.getBlob().getBytes();
+    return {
+      ok: true,
+      fileId: fileId,
+      fileName: file.getName(),
+      size: size,
+      mimeType: file.getMimeType() || 'application/pdf',
+      base64: Utilities.base64Encode(bytes)
+    };
+  } catch (err) {
+    return { ok: false, error: 'Gagal membaca fail dari Google Drive: ' + formatError_(err) };
+  }
+}
+
+function apiChangePasscode(payload) {
+  assertAdmin_(payload);
+  var newPass = String((payload && payload.newPasscode) || '').trim();
+  if (newPass.length < 4) {
+    return { ok: false, error: 'Kata laluan baharu mestilah sekurang-kurangnya 4 aksara.' };
+  }
+  PropertiesService.getScriptProperties().setProperty(PROP_ADMIN_PASS, newPass);
+  logActivity_('TUKAR_KATA_LALUAN', 'Kata laluan pentadbir awan dikemas kini.');
+  return { ok: true };
+}
+
+function apiResetDefaults(payload) {
+  assertAdmin_(payload);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var db = ensureDatabase_();
+    var saved = writeState_(db, buildDefaultState_());
+    logActivity_('RESET_ASAL', 'Tetapan & senarai bahagian dikembalikan kepada asal SRATI 2027.');
+    return { ok: true, state: saved, sheetUrl: db.ss.getUrl(), folderUrl: ensureDriveFolder_().getUrl() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. PENGURUSAN GOOGLE SHEETS & GOOGLE DRIVE
+   -------------------------------------------------------------------------- */
+function ensureDatabase_() {
+  var props = PropertiesService.getScriptProperties();
+  var ss = null;
+  try {
+    ss = SpreadsheetApp.getActiveSpreadsheet();
+  } catch (e) {
+    ss = null;
+  }
+  if (!ss) {
+    var savedId = props.getProperty(PROP_SHEET_ID);
+    if (savedId) {
+      try { ss = SpreadsheetApp.openById(savedId); } catch (e2) { ss = null; }
+    }
+  }
+  if (!ss) {
+    ss = SpreadsheetApp.create(SHEET_FILE_TITLE);
+    props.setProperty(PROP_SHEET_ID, ss.getId());
+  }
+
+  var cfgSheet = ensureSheetTab_(ss, TAB_CONFIG, ['Kunci', 'Nilai']);
+  var secSheet = ensureSheetTab_(ss, TAB_SECTIONS, [
+    'id', 'susunan', 'code', 'title', 'subtitle', 'category', 'color', 'icon',
+    'visible', 'sourceType', 'pdfUrl', 'gdriveUrl', 'driveFileId', 'fileName', 'fileSize'
+  ]);
+  var logSheet = ensureSheetTab_(ss, TAB_LOGS, ['Masa', 'Tindakan', 'Perincian']);
+
+  // Seed data asal jika jadual masih kosong
+  if (cfgSheet.getLastRow() < 2 && secSheet.getLastRow() < 2) {
+    writeState_({ ss: ss, cfgSheet: cfgSheet, secSheet: secSheet, logSheet: logSheet }, buildDefaultState_());
+  }
+
+  return { ss: ss, cfgSheet: cfgSheet, secSheet: secSheet, logSheet: logSheet };
+}
+
+function ensureSheetTab_(ss, name, headers) {
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+  }
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sh.getRange(1, 1, 1, headers.length)
+      .setBackground('#0b3b2c')
+      .setFontColor('#f8e59d')
+      .setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.autoResizeColumns(1, headers.length);
+  }
+  return sh;
+}
+
+function ensureDriveFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var folderId = props.getProperty(PROP_FOLDER_ID);
+  if (folderId) {
+    try {
+      var existing = DriveApp.getFolderById(folderId);
+      if (!existing.isTrashed()) return existing;
+    } catch (e) {}
+  }
+  var found = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
+  if (found.hasNext()) {
+    var f = found.next();
+    props.setProperty(PROP_FOLDER_ID, f.getId());
+    return f;
+  }
+  var created = DriveApp.createFolder(DRIVE_FOLDER_NAME);
+  props.setProperty(PROP_FOLDER_ID, created.getId());
+  return created;
+}
+
+function readState_(db) {
+  var defaults = buildDefaultState_();
+  var cfg = defaults.config;
+  var version = defaults.version;
+  var updatedAt = new Date().toISOString();
+
+  var cfgRows = db.cfgSheet.getLastRow() >= 2
+    ? db.cfgSheet.getRange(2, 1, db.cfgSheet.getLastRow() - 1, 2).getValues()
+    : [];
+  cfgRows.forEach(function (r) {
+    var k = String(r[0] || '').trim();
+    var v = r[1] === null || r[1] === undefined ? '' : String(r[1]);
+    if (!k) return;
+    if (k === 'version') version = Number(v) || 3;
+    else if (k === 'updatedAt') updatedAt = v || updatedAt;
+    else if (Object.prototype.hasOwnProperty.call(cfg, k)) cfg[k] = v;
+  });
+
+  var secRows = db.secSheet.getLastRow() >= 2
+    ? db.secSheet.getRange(2, 1, db.secSheet.getLastRow() - 1, 15).getValues()
+    : [];
+  var sections = secRows
+    .filter(function (r) { return String(r[0] || '').trim() !== ''; })
+    .sort(function (a, b) { return (Number(a[1]) || 0) - (Number(b[1]) || 0); })
+    .map(function (r) {
+      return {
+        id: String(r[0] || ''),
+        code: String(r[2] || ''),
+        title: String(r[3] || ''),
+        subtitle: String(r[4] || ''),
+        category: String(r[5] || 'Umum'),
+        color: String(r[6] || 'emerald'),
+        icon: String(r[7] || 'book'),
+        visible: String(r[8]).toLowerCase() !== 'false',
+        sourceType: String(r[9] || 'demo'),
+        pdfUrl: String(r[10] || ''),
+        gdriveUrl: String(r[11] || ''),
+        driveFileId: String(r[12] || ''),
+        fileName: String(r[13] || ''),
+        fileSize: Number(r[14]) || 0
+      };
+    });
+
+  return {
+    version: version,
+    updatedAt: updatedAt,
+    config: cfg,
+    sections: sections
+  };
+}
+
+function writeState_(db, state) {
+  var nowIso = new Date().toISOString();
+  var cfg = state.config || {};
+  var cfgData = [
+    ['version', String(state.version || 3)],
+    ['updatedAt', nowIso],
+    ['title', String(cfg.title || APP_TITLE)],
+    ['schoolName', String(cfg.schoolName || SCHOOL_NAME)],
+    ['year', String(cfg.year || APP_YEAR)],
+    ['subtitle', String(cfg.subtitle || '“Berilmu, Beramal, Berjihad”')],
+    ['meetingDate', String(cfg.meetingDate || '')],
+    ['meetingNote', String(cfg.meetingNote || '')],
+    ['colorTheme', String(cfg.colorTheme || 'emerald')],
+    ['logoUrl', String(cfg.logoUrl || '')]
+  ];
+  if (db.cfgSheet.getLastRow() >= 2) {
+    db.cfgSheet.getRange(2, 1, db.cfgSheet.getLastRow() - 1, 2).clearContent();
+  }
+  db.cfgSheet.getRange(2, 1, cfgData.length, 2).setValues(cfgData);
+
+  if (db.secSheet.getLastRow() >= 2) {
+    db.secSheet.getRange(2, 1, db.secSheet.getLastRow() - 1, 15).clearContent();
+  }
+  var sections = Array.isArray(state.sections) ? state.sections : [];
+  if (sections.length > 0) {
+    var rows = sections.map(function (s, idx) {
+      return [
+        String(s.id || ('sec-' + (idx + 1))),
+        idx + 1,
+        String(s.code || ''),
+        String(s.title || ''),
+        String(s.subtitle || ''),
+        String(s.category || 'Umum'),
+        String(s.color || 'emerald'),
+        String(s.icon || 'book'),
+        s.visible === false ? 'FALSE' : 'TRUE',
+        String(s.sourceType || 'demo'),
+        String(s.pdfUrl || ''),
+        String(s.gdriveUrl || ''),
+        String(s.driveFileId || ''),
+        String(s.fileName || ''),
+        Number(s.fileSize) || 0
+      ];
+    });
+    db.secSheet.getRange(2, 1, rows.length, 15).setValues(rows);
+  }
+  SpreadsheetApp.flush();
+  return readState_(db);
+}
+
+function isFileIdRegistered_(db, fileId) {
+  if (db.secSheet.getLastRow() < 2) return false;
+  var vals = db.secSheet.getRange(2, 12, db.secSheet.getLastRow() - 1, 2).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var gUrl = String(vals[i][0] || '');
+    var dId = String(vals[i][1] || '');
+    if (dId === fileId || gUrl.indexOf(fileId) > -1) return true;
+  }
+  return false;
+}
+
+function logActivity_(action, detail) {
+  try {
+    var db = ensureDatabase_();
+    var sh = db.logSheet;
+    sh.appendRow([new Date(), action, String(detail || '')]);
+    if (sh.getLastRow() > 505) {
+      sh.deleteRows(2, sh.getLastRow() - 501);
+    }
+  } catch (e) {}
+}
+
+function setPublicView_(file) {
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return '';
+  } catch (e1) {
+    try {
+      file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+      return 'Fail hanya dikongsi dalam domain sekolah sahaja (tetapan polisi organisasi).';
+    } catch (e2) {
+      return 'Sila tetapkan akses perkongsian fail di Google Drive kepada "Anyone with the link".';
+    }
+  }
+}
+
+function getAdminPass_() {
+  return PropertiesService.getScriptProperties().getProperty(PROP_ADMIN_PASS) || DEFAULT_ADMIN_PASS;
+}
+
+function assertAdmin_(payload) {
+  var pass = String((payload && payload.passcode) || '').trim();
+  if (!pass || pass !== getAdminPass_()) {
+    throw new Error('Akses ditolak: Kata laluan admin tidak sah.');
+  }
+}
+
+function sanitizeFileName_(name) {
+  return String(name || 'dokumen').replace(/[\\\/:*?"<>|]+/g, '-').slice(0, 120);
+}
+
+function escapeHtml_(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function formatError_(err) {
+  return String(err && err.message ? err.message : err);
+}
+
+function buildDefaultState_() {
+  return {
+    version: 3,
+    updatedAt: new Date().toISOString(),
+    config: {
+      title: APP_TITLE,
+      schoolName: SCHOOL_NAME,
+      year: APP_YEAR,
+      subtitle: '“Berilmu, Beramal, Berjihad”',
+      meetingDate: '2026-12-30',
+      meetingNote: '',
+      colorTheme: 'emerald',
+      logoUrl: ''
+    },
+    sections: [
+      { id: 'sec-01', code: '01', title: 'Kata Aluan & Profil Sekolah', subtitle: 'Visi, misi, piagam pelanggan, dan hala tuju sekolah sesi 2027.', category: 'Pengenalan', color: 'emerald', icon: 'building', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+      { id: 'sec-02', code: '02', title: 'Carta Organisasi & Pentadbiran', subtitle: 'Struktur pentadbiran, pengurusan tertinggi, serta senarai guru dan staf 2027.', category: 'Organisasi', color: 'blue', icon: 'users', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+      { id: 'sec-03', code: '03', title: 'Takwim Persekolahan 2027', subtitle: 'Kalendar akademik, cuti penggal, tarikh mesyuarat guru dan program tahunan.', category: 'Takwim', color: 'amber', icon: 'calendar', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+      { id: 'sec-04', code: '04', title: 'Pengurusan Kurikulum & Akademik', subtitle: 'Jawatankuasa panitia, agihan tugas mengajar, pencerapan dan peperiksaan.', category: 'Kurikulum', color: 'teal', icon: 'cap', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+      { id: 'sec-05', code: '05', title: 'Pengurusan Hal Ehwal Murid (HEM)', subtitle: 'Disiplin, kebajikan, bimbingan kaunseling, SPBT, RMT dan keselamatan murid.', category: 'HEM', color: 'rose', icon: 'heart', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+      { id: 'sec-06', code: '06', title: 'Pengurusan Kokurikulum & Sukan', subtitle: 'Unit beruniform, kelab & persatuan, sukan permainan dan jadual perjumpaan.', category: 'Kokurikulum', color: 'purple', icon: 'trophy', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+      { id: 'sec-07', code: '07', title: 'Program Tarbiyyah, Bina Insan & Khas', subtitle: 'Aktiviti dakwah, sambutan kebesaran Islam, jadual bertugas mingguan dan lampiran.', category: 'Khas', color: 'slate', icon: 'star', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 }
+    ]
+  };
+}</script>
+
+
+  <!-- =========================================================
+       SKRIP UTAMA APLIKASI (DENGAN INTEGRASI AWAN GOOGLE SCRIPT)
        ========================================================= -->
   <script>
     (function () {
       'use strict';
 
       /* ---------------------------------------------------------
-         1. PEMALAR & KOLEKSI IKON SVG (100% crisp & offline)
+         1. PEMALAR & TETAPAN AWAN LALAI
+         Jika guna GitHub Pages, anda boleh tampal URL Web App /exec
+         terus di bawah (ATAU isi melalui Panel Admin -> Sistem Awan).
          --------------------------------------------------------- */
-      const ADMIN_PASSCODE = '24524';
+      const DEFAULT_CLOUD_GAS_URL = '';
+      const DEFAULT_ADMIN_PASSCODE = '24524';
+      const APP_FULL_NAME = 'Buku Digital Pengurusan Takwim & Organisasi 2027';
+      const APP_TITLE_BASE = 'Buku Digital Pengurusan Takwim & Organisasi';
+      const APP_SCHOOL_DEFAULT = 'Sekolah Rendah Agama Tarbiyyah Islamiyah';
+
       const STORAGE_KEY = 'srati_buku_2027_state_v1';
+      const CLOUD_CFG_KEY = 'srati_buku_2027_cloud_v1';
       const NOTES_KEY = 'srati_buku_2027_notes_v1';
       const THEME_KEY = 'srati_buku_2027_dark_v1';
       const DB_NAME = 'SratiBuku2027FilesDB';
@@ -1071,6 +1895,11 @@
         layers: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l9 4.5-9 4.5L3 6.5 12 2zM3 12l9 4.5 9-4.5M3 17.5l9 4.5 9-4.5"/></svg>',
         award: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5L7 21l5-3 5 3-1.5-8.5"/></svg>',
         shield: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>',
+        cloud: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>',
+        cloudUp: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>',
+        cloudDown: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/></svg>',
+        sync: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>',
+        megaphone: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>',
         lock: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"/></svg>',
         unlock: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path stroke-linecap="round" d="M8 11V7a4 4 0 017.87-1"/></svg>',
         search: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>',
@@ -1097,20 +1926,19 @@
         expand: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>',
         laser: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/><path stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>',
         thumbs: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="11" y="4" width="10" height="16" rx="1"/></svg>',
-        alert: '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>',
-        spark: '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>'
+        alert: '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>'
       };
 
       const PICKABLE_ICONS = ['book', 'users', 'calendar', 'cap', 'heart', 'trophy', 'star', 'file', 'building', 'compass', 'layers', 'award', 'shield', 'bookOpen'];
 
       const BADGE_COLORS = {
-        emerald: { bg: 'bg-emerald-100 dark:bg-emerald-900/40', text: 'text-emerald-800 dark:text-emerald-200', border: 'border-emerald-300/70 dark:border-emerald-700/60', solid: 'bg-emerald-700' },
-        amber: { bg: 'bg-amber-100 dark:bg-amber-900/40', text: 'text-amber-800 dark:text-amber-200', border: 'border-amber-300/70 dark:border-amber-700/60', solid: 'bg-amber-600' },
-        teal: { bg: 'bg-teal-100 dark:bg-teal-900/40', text: 'text-teal-800 dark:text-teal-200', border: 'border-teal-300/70 dark:border-teal-700/60', solid: 'bg-teal-700' },
-        blue: { bg: 'bg-blue-100 dark:bg-blue-900/40', text: 'text-blue-800 dark:text-blue-200', border: 'border-blue-300/70 dark:border-blue-700/60', solid: 'bg-blue-700' },
-        rose: { bg: 'bg-rose-100 dark:bg-rose-900/40', text: 'text-rose-800 dark:text-rose-200', border: 'border-rose-300/70 dark:border-rose-700/60', solid: 'bg-rose-700' },
-        purple: { bg: 'bg-purple-100 dark:bg-purple-900/40', text: 'text-purple-800 dark:text-purple-200', border: 'border-purple-300/70 dark:border-purple-700/60', solid: 'bg-purple-700' },
-        slate: { bg: 'bg-slate-200 dark:bg-slate-800', text: 'text-slate-700 dark:text-slate-200', border: 'border-slate-300 dark:border-slate-700', solid: 'bg-slate-700' }
+        emerald: { bg: 'bg-emerald-100 dark:bg-emerald-900/40', text: 'text-emerald-800 dark:text-emerald-200', border: 'border-emerald-300/70 dark:border-emerald-700/60' },
+        amber: { bg: 'bg-amber-100 dark:bg-amber-900/40', text: 'text-amber-800 dark:text-amber-200', border: 'border-amber-300/70 dark:border-amber-700/60' },
+        teal: { bg: 'bg-teal-100 dark:bg-teal-900/40', text: 'text-teal-800 dark:text-teal-200', border: 'border-teal-300/70 dark:border-teal-700/60' },
+        blue: { bg: 'bg-blue-100 dark:bg-blue-900/40', text: 'text-blue-800 dark:text-blue-200', border: 'border-blue-300/70 dark:border-blue-700/60' },
+        rose: { bg: 'bg-rose-100 dark:bg-rose-900/40', text: 'text-rose-800 dark:text-rose-200', border: 'border-rose-300/70 dark:border-rose-700/60' },
+        purple: { bg: 'bg-purple-100 dark:bg-purple-900/40', text: 'text-purple-800 dark:text-purple-200', border: 'border-purple-300/70 dark:border-purple-700/60' },
+        slate: { bg: 'bg-slate-200 dark:bg-slate-800', text: 'text-slate-700 dark:text-slate-200', border: 'border-slate-300 dark:border-slate-700' }
       };
 
       const OFFICIAL_EMBLEM_SVG = `
@@ -1122,13 +1950,10 @@
               <stop offset="100%" stop-color="#9c7a19"/>
             </linearGradient>
           </defs>
-          <!-- Bintang 8 penjuru Islamik -->
           <path d="M50 6 L61 24 L82 20 L77 41 L94 50 L77 59 L82 80 L61 76 L50 94 L39 76 L18 80 L23 59 L6 50 L23 41 L18 20 L39 24 Z" fill="none" stroke="url(#crestGold)" stroke-width="2.4"/>
           <circle cx="50" cy="50" r="31" fill="#082d22" stroke="url(#crestGold)" stroke-width="2"/>
-          <!-- Bulan sabit -->
           <path d="M54 24 A13 13 0 1 0 54 46 A10 10 0 1 1 54 24 Z" fill="url(#crestGold)" transform="rotate(-15 50 35)"/>
           <polygon points="57,26 58.6,30.5 63.3,30.5 59.5,33.3 61,37.8 57,35 53,37.8 54.5,33.3 50.7,30.5 55.4,30.5" fill="#f8e59d"/>
-          <!-- Buku terbuka -->
           <path d="M29 58 Q40 52 50 60 Q60 52 71 58 L71 71 Q60 66 50 73 Q40 66 29 71 Z" fill="none" stroke="url(#crestGold)" stroke-width="2.3" stroke-linejoin="round"/>
           <line x1="50" y1="60" x2="50" y2="73" stroke="url(#crestGold)" stroke-width="2"/>
         </svg>
@@ -1139,11 +1964,11 @@
          --------------------------------------------------------- */
       function createDefaultState() {
         return {
-          version: 2,
+          version: 3,
           updatedAt: new Date().toISOString(),
           config: {
-            title: 'Buku Digital Pengurusan Takwim dan Organisasi',
-            schoolName: 'Sekolah Rendah Agama Tarbiyyah Islamiyah',
+            title: APP_TITLE_BASE,
+            schoolName: APP_SCHOOL_DEFAULT,
             year: '2027',
             subtitle: '“Berilmu, Beramal, Berjihad”',
             meetingDate: '2026-12-30',
@@ -1152,104 +1977,13 @@
             logoUrl: ''
           },
           sections: [
-            {
-              id: 'sec-01',
-              code: '01',
-              title: 'Kata Aluan & Profil Sekolah',
-              subtitle: 'Visi, misi, piagam pelanggan, dan hala tuju sekolah sesi 2027.',
-              category: 'Pengenalan',
-              color: 'emerald',
-              icon: 'building',
-              visible: true,
-              sourceType: 'demo',
-              pdfUrl: '',
-              gdriveUrl: '',
-              fileName: ''
-            },
-            {
-              id: 'sec-02',
-              code: '02',
-              title: 'Carta Organisasi & Pentadbiran',
-              subtitle: 'Struktur pentadbiran, pengurusan tertinggi, serta senarai guru dan staf 2027.',
-              category: 'Organisasi',
-              color: 'blue',
-              icon: 'users',
-              visible: true,
-              sourceType: 'demo',
-              pdfUrl: '',
-              gdriveUrl: '',
-              fileName: ''
-            },
-            {
-              id: 'sec-03',
-              code: '03',
-              title: 'Takwim Persekolahan 2027',
-              subtitle: 'Kalendar akademik, cuti penggal, tarikh mesyuarat guru dan program tahunan.',
-              category: 'Takwim',
-              color: 'amber',
-              icon: 'calendar',
-              visible: true,
-              sourceType: 'demo',
-              pdfUrl: '',
-              gdriveUrl: '',
-              fileName: ''
-            },
-            {
-              id: 'sec-04',
-              code: '04',
-              title: 'Pengurusan Kurikulum & Akademik',
-              subtitle: 'Jawatankuasa panitia, agihan tugas mengajar, pencerapan dan peperiksaan.',
-              category: 'Kurikulum',
-              color: 'teal',
-              icon: 'cap',
-              visible: true,
-              sourceType: 'demo',
-              pdfUrl: '',
-              gdriveUrl: '',
-              fileName: ''
-            },
-            {
-              id: 'sec-05',
-              code: '05',
-              title: 'Pengurusan Hal Ehwal Murid (HEM)',
-              subtitle: 'Disiplin, kebajikan, bimbingan kaunseling, SPBT, RMT dan keselamatan murid.',
-              category: 'HEM',
-              color: 'rose',
-              icon: 'heart',
-              visible: true,
-              sourceType: 'demo',
-              pdfUrl: '',
-              gdriveUrl: '',
-              fileName: ''
-            },
-            {
-              id: 'sec-06',
-              code: '06',
-              title: 'Pengurusan Kokurikulum & Sukan',
-              subtitle: 'Unit beruniform, kelab & persatuan, sukan permainan dan jadual perjumpaan.',
-              category: 'Kokurikulum',
-              color: 'purple',
-              icon: 'trophy',
-              visible: true,
-              sourceType: 'demo',
-              pdfUrl: '',
-              gdriveUrl: '',
-              fileName: ''
-            },
-            {
-              id: 'sec-07',
-              code: '07',
-              title: 'Program Tarbiyyah, Bina Insan & Khas',
-              subtitle: 'Aktiviti dakwah, sambutan kebesaran Islam, jadual bertugas mingguan dan lampiran.',
-              category: 'Khas',
-              color: 'slate',
-              icon: 'star',
-              visible: true,
-              sourceType: 'demo',
-              pdfUrl: '',
-              gdriveUrl: '',
-              fileName: ''
-            }
+            { id: 'sec-01', code: '01', title: 'Kata Aluan & Profil Sekolah', subtitle: 'Visi, misi, piagam pelanggan, dan hala tuju sekolah sesi 2027.', category: 'Pengenalan', color: 'emerald', icon: 'building', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+            { id: 'sec-02', code: '02', title: 'Carta Organisasi & Pentadbiran', subtitle: 'Struktur pentadbiran, pengurusan tertinggi, serta senarai guru dan staf 2027.', category: 'Organisasi', color: 'blue', icon: 'users', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+            { id: 'sec-03', code: '03', title: 'Takwim Persekolahan 2027', subtitle: 'Kalendar akademik, cuti penggal, tarikh mesyuarat guru dan program tahunan.', category: 'Takwim', color: 'amber', icon: 'calendar', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+            { id: 'sec-04', code: '04', title: 'Pengurusan Kurikulum & Akademik', subtitle: 'Jawatankuasa panitia, agihan tugas mengajar, pencerapan dan peperiksaan.', category: 'Kurikulum', color: 'teal', icon: 'cap', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+            { id: 'sec-05', code: '05', title: 'Pengurusan Hal Ehwal Murid (HEM)', subtitle: 'Disiplin, kebajikan, bimbingan kaunseling, SPBT, RMT dan keselamatan murid.', category: 'HEM', color: 'rose', icon: 'heart', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+            { id: 'sec-06', code: '06', title: 'Pengurusan Kokurikulum & Sukan', subtitle: 'Unit beruniform, kelab & persatuan, sukan permainan dan jadual perjumpaan.', category: 'Kokurikulum', color: 'purple', icon: 'trophy', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 },
+            { id: 'sec-07', code: '07', title: 'Program Tarbiyyah, Bina Insan & Khas', subtitle: 'Aktiviti dakwah, sambutan kebesaran Islam, jadual bertugas mingguan dan lampiran.', category: 'Khas', color: 'slate', icon: 'star', visible: true, sourceType: 'demo', pdfUrl: '', gdriveUrl: '', driveFileId: '', fileName: '', fileSize: 0 }
           ]
         };
       }
@@ -1264,6 +1998,7 @@
         darkMode: false,
         currentView: 'cover',
         isAdmin: false,
+        adminPasscode: '', // Disimpan dalam memori sesi sahaja (tidak dalam localStorage)
         activeSectionId: null,
         libCategory: 'Semua',
         libSearch: '',
@@ -1272,13 +2007,25 @@
         dragSrcId: null,
         pendingUploadFile: null,
         pendingUploadRemoved: false,
+        pendingCloudPdfFile: null,
+        pendingCloudPdfRemoved: false,
         editingSectionIcon: 'book',
-        editingSectionSrcType: 'upload',
-        confirmCallback: null
+        editingSectionSrcType: 'cloud',
+        confirmCallback: null,
+        cloud: {
+          gasUrl: DEFAULT_CLOUD_GAS_URL,
+          autoSync: true,
+          connected: false,
+          syncing: false,
+          lastSyncAt: '',
+          sheetUrl: '',
+          folderUrl: '',
+          lastError: ''
+        }
       };
 
       /* ---------------------------------------------------------
-         4. STORAN TEMPATAN & INDEXEDDB (PDF LOKAL + TETAPAN)
+         4. STORAN TEMPATAN & INDEXEDDB (PDF LOKAL + CACHE AWAN)
          --------------------------------------------------------- */
       const StorageDB = {
         readJSON(key, fallback) {
@@ -1386,7 +2133,7 @@
       };
 
       /* ---------------------------------------------------------
-         5. FUNGSI BANTUAN, TEMA, TOAST & PENGESAHAN TERSUAI
+         5. FUNGSI BANTUAN UMUM
          --------------------------------------------------------- */
       function escapeHtml(str) {
         return String(str ?? '')
@@ -1406,6 +2153,20 @@
         return `${(num / (1024 * 1024 * 1024)).toFixed(2)} GB`;
       }
 
+      function formatTimeShort(iso) {
+        if (!iso) return 'Belum pernah disegerakkan';
+        try {
+          const d = new Date(iso);
+          if (isNaN(d.getTime())) return '—';
+          return d.toLocaleString('ms-MY', {
+            day: '2-digit', month: 'short', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          });
+        } catch (err) {
+          return iso;
+        }
+      }
+
       function extractGdriveId(url) {
         if (!url || typeof url !== 'string') return '';
         const patterns = [
@@ -1418,6 +2179,25 @@
           if (match && match[1]) return match[1];
         }
         return '';
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Gagal membaca fail yang dipilih.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function base64ToUint8Array(b64) {
+        const clean = b64.includes(',') ? b64.split(',')[1] : b64;
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return bytes;
       }
 
       function copyTextSafe(text) {
@@ -1439,10 +2219,62 @@
         }
       }
 
-      function saveState() {
+      function normalizeState(raw) {
+        const def = createDefaultState();
+        if (!raw || !raw.config || !Array.isArray(raw.sections)) return def;
+        return {
+          version: Number(raw.version) || 3,
+          updatedAt: raw.updatedAt || new Date().toISOString(),
+          config: Object.assign({}, def.config, raw.config),
+          sections: raw.sections.map((s, idx) => ({
+            id: s.id || ('sec-' + (idx + 1)),
+            code: s.code || String(idx + 1).padStart(2, '0'),
+            title: s.title || 'Bahagian Tanpa Tajuk',
+            subtitle: s.subtitle || '',
+            category: s.category || 'Umum',
+            color: s.color || 'emerald',
+            icon: s.icon || 'book',
+            visible: s.visible !== false,
+            sourceType: s.sourceType || 'demo',
+            pdfUrl: s.pdfUrl || '',
+            gdriveUrl: s.gdriveUrl || '',
+            driveFileId: s.driveFileId || extractGdriveId(s.gdriveUrl || ''),
+            fileName: s.fileName || '',
+            fileSize: Number(s.fileSize) || 0
+          }))
+        };
+      }
+
+      function saveCloudPrefs() {
+        StorageDB.writeJSON(CLOUD_CFG_KEY, {
+          gasUrl: App.cloud.gasUrl || '',
+          autoSync: App.cloud.autoSync !== false,
+          lastSyncAt: App.cloud.lastSyncAt || '',
+          sheetUrl: App.cloud.sheetUrl || '',
+          folderUrl: App.cloud.folderUrl || ''
+        });
+      }
+
+      function loadCloudPrefs() {
+        const saved = StorageDB.readJSON(CLOUD_CFG_KEY, null);
+        if (saved && typeof saved === 'object') {
+          App.cloud.gasUrl = saved.gasUrl || DEFAULT_CLOUD_GAS_URL || '';
+          App.cloud.autoSync = saved.autoSync !== false;
+          App.cloud.lastSyncAt = saved.lastSyncAt || '';
+          App.cloud.sheetUrl = saved.sheetUrl || '';
+          App.cloud.folderUrl = saved.folderUrl || '';
+        } else {
+          App.cloud.gasUrl = DEFAULT_CLOUD_GAS_URL || '';
+        }
+      }
+
+      function saveState(options = {}) {
         if (!App.state) return;
         App.state.updatedAt = new Date().toISOString();
         StorageDB.writeJSON(STORAGE_KEY, App.state);
+        if (!options.skipCloudPush && App.cloud.autoSync && CloudAPI.isConfigured() && App.isAdmin) {
+          CloudAPI.pushState({ silent: true });
+        }
       }
 
       function applyThemes() {
@@ -1486,7 +2318,7 @@
         setTimeout(() => {
           toast.classList.add('opacity-0', '-translate-y-2');
           setTimeout(() => toast.remove(), 320);
-        }, 3200);
+        }, 3400);
       }
 
       function showConfirm(title, message, onConfirm, okLabel = 'Ya, Teruskan', isDanger = true) {
@@ -1507,7 +2339,412 @@
       }
 
       /* ---------------------------------------------------------
-         6. PENJANA PDF CONTOH (SAH PDF-1.4, BOLEH ZOOM & CARI)
+         6. PERKHIDMATAN AWAN GOOGLE (DUAL-MODE: NATIVE & WEB APP)
+         --------------------------------------------------------- */
+      const CloudAPI = {
+        getGasTemplate() {
+          const el = document.getElementById('gasBackendTemplate');
+          return el ? el.textContent.trim() : '';
+        },
+        detectMode() {
+          if (typeof google !== 'undefined' && google.script && google.script.run) {
+            return 'native';
+          }
+          if (this.isValidUrl(App.cloud.gasUrl)) {
+            return 'webapp';
+          }
+          return 'local';
+        },
+        isConfigured() {
+          return this.detectMode() !== 'local';
+        },
+        isValidUrl(url) {
+          if (!url || typeof url !== 'string') return false;
+          const trimmed = url.trim();
+          return /^https:\/\/script\.google\.com\/(macros\/s|a\/macros\/[^/]+\/s)\/[a-zA-Z0-9_-]+\/(exec|dev)(\?.*)?$/.test(trimmed);
+        },
+        mapActionToGasFn(action) {
+          const map = {
+            ping: 'apiPing',
+            getState: 'apiGetState',
+            verifyAdmin: 'apiVerifyAdmin',
+            saveState: 'apiSaveState',
+            uploadPdf: 'apiUploadPdf',
+            uploadLogo: 'apiUploadLogo',
+            deleteDriveFile: 'apiDeleteDriveFile',
+            changePasscode: 'apiChangePasscode',
+            getPdfBase64: 'apiGetPdfBase64',
+            resetDefaults: 'apiResetDefaults'
+          };
+          return map[action] || '';
+        },
+        call(action, payload = {}, opts = {}) {
+          const mode = this.detectMode();
+          if (mode === 'local') {
+            return Promise.reject(new Error('Sistem Awan Google belum disambungkan.'));
+          }
+
+          const method = opts.method || 'POST';
+          const timeoutMs = opts.timeoutMs || 35000;
+
+          if (mode === 'native') {
+            const fnName = this.mapActionToGasFn(action);
+            if (!fnName) return Promise.reject(new Error('Tindakan awan tidak sah: ' + action));
+            return new Promise((resolve, reject) => {
+              let settled = false;
+              const timer = setTimeout(() => {
+                if (!settled) {
+                  settled = true;
+                  reject(new Error('Sambungan Google Apps Script tamat masa.'));
+                }
+              }, timeoutMs);
+
+              const runner = google.script.run
+                .withSuccessHandler((res) => {
+                  if (settled) return;
+                  settled = true;
+                  clearTimeout(timer);
+                  resolve(res);
+                })
+                .withFailureHandler((err) => {
+                  if (settled) return;
+                  settled = true;
+                  clearTimeout(timer);
+                  reject(new Error(err && err.message ? err.message : String(err)));
+                });
+
+              if (action === 'ping' || action === 'getState') {
+                runner[fnName]();
+              } else {
+                runner[fnName](Object.assign({ passcode: App.adminPasscode }, payload));
+              }
+            });
+          }
+
+          // Mod Web App URL (fetch REST)
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          const url = App.cloud.gasUrl.trim();
+
+          let reqPromise;
+          if (method === 'GET') {
+            const sep = url.includes('?') ? '&' : '?';
+            const q = new URLSearchParams(Object.assign({ action, t: String(Date.now()) }, payload));
+            reqPromise = fetch(url + sep + q.toString(), {
+              method: 'GET',
+              redirect: 'follow',
+              cache: 'no-store',
+              signal: controller.signal
+            });
+          } else {
+            // Guna text/plain supaya tiada sekatan CORS OPTIONS preflight oleh Apps Script
+            const bodyObj = Object.assign({ action, passcode: App.adminPasscode }, payload);
+            reqPromise = fetch(url, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(bodyObj),
+              signal: controller.signal
+            });
+          }
+
+          return reqPromise
+            .then(async (resp) => {
+              clearTimeout(timer);
+              const text = await resp.text();
+              if (!resp.ok) {
+                throw new Error(`Pelayan Google memulangkan ralat HTTP ${resp.status}.`);
+              }
+              try {
+                return JSON.parse(text);
+              } catch (e) {
+                throw new Error('Jawapan bukan format JSON. Pastikan URL berakhir dengan /exec dan akses Deploy ditetapkan kepada "Anyone".');
+              }
+            })
+            .catch((err) => {
+              clearTimeout(timer);
+              if (err && err.name === 'AbortError') {
+                throw new Error('Sambungan tamat masa. Periksa rangkaian internet atau saiz fail.');
+              }
+              throw err;
+            });
+        },
+        updateCloudUI() {
+          const mode = this.detectMode();
+          const configured = mode !== 'local';
+          const connected = App.cloud.connected;
+          const syncing = App.cloud.syncing;
+
+          let dotClass = 'bg-slate-400';
+          let shortText = 'Mod Lokal';
+          let desc = 'Belum disambungkan ke Google Apps Script. Data disimpan pada pelayar ini sahaja.';
+          let badgeText = 'Mod Lokal';
+          let badgeCls = 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+
+          if (syncing) {
+            dotClass = 'bg-amber-400 animate-pulse';
+            shortText = 'Menyegerak...';
+            badgeText = 'Menyegerak';
+            badgeCls = 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200';
+            desc = 'Sedang berkomunikasi dengan Google Apps Script...';
+          } else if (configured && connected) {
+            dotClass = 'bg-emerald-400';
+            shortText = mode === 'native' ? 'Google Script Aktif' : 'Awan Aktif';
+            badgeText = mode === 'native' ? 'Native Apps Script' : 'Tersambung';
+            badgeCls = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200';
+            desc = mode === 'native'
+              ? 'Berhubung terus dengan Google Sheets & Drive melalui Google Apps Script.'
+              : 'Berhubung dengan Sistem Awan Google (Sheets & Drive). Semua guru menerima data terkini.';
+          } else if (configured && !connected) {
+            dotClass = 'bg-amber-400';
+            shortText = 'Awan (Luar Talian)';
+            badgeText = 'Belum Diuji / Offline';
+            badgeCls = 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200';
+            desc = App.cloud.lastError
+              ? `Ralat sambungan terakhir: ${App.cloud.lastError}`
+              : 'URL Web App disimpan. Klik "Uji Sambungan" atau "Tarik Data" untuk menyegerakkan.';
+          }
+
+          // Kulit buku badge
+          const cDot = document.getElementById('coverCloudDot');
+          const cTxt = document.getElementById('coverCloudText');
+          if (cDot) cDot.className = `w-2 h-2 rounded-full ${dotClass}`;
+          if (cTxt) cTxt.textContent = shortText;
+
+          // Header Library
+          const lDot = document.getElementById('libCloudDot');
+          const lSyncIcon = document.getElementById('libSyncIcon');
+          const lSyncLbl = document.getElementById('libSyncLabel');
+          if (lDot) lDot.className = `w-2 h-2 rounded-full ${dotClass}`;
+          if (lSyncIcon) lSyncIcon.className = syncing ? 'spin-slow inline-flex' : 'inline-flex';
+          if (lSyncLbl) lSyncLbl.textContent = syncing ? 'Menyegerak' : (configured ? 'Segerak' : 'Awan');
+
+          // Admin Banner & Tab indicators
+          const tabDot = document.getElementById('adminTabCloudDot');
+          if (tabDot) tabDot.className = `w-2 h-2 rounded-full ${dotClass}`;
+          const inlineTxt = document.getElementById('adminCloudStatusInline');
+          if (inlineTxt) {
+            inlineTxt.textContent = configured
+              ? (connected ? 'Disambung ke Sistem Awan Google.' : 'URL Awan dikonfigurasi (luar talian/belum disah).')
+              : 'Mod Lokal (sambung di tab Sistem Awan).';
+          }
+          const pushNowBtn = document.getElementById('adminPushNowBtn');
+          if (pushNowBtn) pushNowBtn.classList.toggle('hidden', !configured);
+
+          // Footer meta
+          const foot = document.getElementById('libSyncMetaFooter');
+          if (foot) {
+            foot.innerHTML = configured && App.cloud.lastSyncAt
+              ? `Sistem Awan Google Aktif • Segerak terakhir: <span class="font-semibold">${escapeHtml(formatTimeShort(App.cloud.lastSyncAt))}</span>`
+              : `Tip: Klik ikon <span class="font-semibold">Admin</span> → <span class="font-semibold">Sistem Awan (Google)</span> untuk menyambung Google Sheets &amp; Google Drive.`;
+          }
+
+          // Inside Cloud Tab
+          const modeBadge = document.getElementById('cloudModeBadge');
+          const descEl = document.getElementById('cloudStatusDesc');
+          const nativeNote = document.getElementById('cloudNativeNotice');
+          const urlSec = document.getElementById('cloudUrlSection');
+          const discBtn = document.getElementById('cloudDisconnectBtn');
+          const passSec = document.getElementById('cloudPassSection');
+          const lastSyncLbl = document.getElementById('cloudLastSyncLabel');
+
+          if (modeBadge) {
+            modeBadge.textContent = badgeText;
+            modeBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}`;
+          }
+          if (descEl) descEl.textContent = desc;
+          if (nativeNote) nativeNote.classList.toggle('hidden', mode !== 'native');
+          if (urlSec) urlSec.classList.toggle('hidden', mode === 'native');
+          if (discBtn) discBtn.classList.toggle('hidden', mode !== 'webapp');
+          if (passSec) passSec.classList.toggle('hidden', !configured);
+          if (lastSyncLbl) lastSyncLbl.textContent = App.cloud.lastSyncAt ? `Segerak terakhir: ${formatTimeShort(App.cloud.lastSyncAt)}` : 'Belum pernah disegerakkan';
+
+          // Sheet & Drive Quick Links
+          const ql = document.getElementById('cloudQuickLinks');
+          const sl = document.getElementById('cloudSheetLink');
+          const fl = document.getElementById('cloudFolderLink');
+          const hasLinks = !!(App.cloud.sheetUrl || App.cloud.folderUrl);
+          if (ql) ql.classList.toggle('hidden', !hasLinks);
+          if (sl) {
+            sl.classList.toggle('hidden', !App.cloud.sheetUrl);
+            if (App.cloud.sheetUrl) sl.href = App.cloud.sheetUrl;
+          }
+          if (fl) {
+            fl.classList.toggle('hidden', !App.cloud.folderUrl);
+            if (App.cloud.folderUrl) fl.href = App.cloud.folderUrl;
+          }
+
+          // Logo upload button label
+          const logoTxt = document.getElementById('cfgLogoUploadText');
+          if (logoTxt) logoTxt.textContent = configured ? 'Muat Naik ke Drive' : 'Muat Naik Imej';
+        },
+        async testConnection() {
+          if (!this.isConfigured()) {
+            showToast('Masukkan URL Web App Google Script yang sah terlebih dahulu.', 'warn');
+            return false;
+          }
+          App.cloud.syncing = true;
+          App.cloud.lastError = '';
+          this.updateCloudUI();
+          try {
+            const res = await this.call('ping', {}, { method: 'GET', timeoutMs: 20000 });
+            if (!res || !res.ok) {
+              throw new Error((res && res.error) || 'Ujian sambungan gagal.');
+            }
+            App.cloud.connected = true;
+            App.cloud.sheetUrl = res.sheetUrl || App.cloud.sheetUrl;
+            App.cloud.folderUrl = res.folderUrl || App.cloud.folderUrl;
+            saveCloudPrefs();
+            showToast(`Sambungan berjaya! (${res.sectionCount || 0} bahagian ditemui di Google Sheet)`, 'success');
+            return true;
+          } catch (err) {
+            App.cloud.connected = false;
+            App.cloud.lastError = err.message;
+            showToast('Gagal menyambung: ' + err.message, 'error');
+            return false;
+          } finally {
+            App.cloud.syncing = false;
+            this.updateCloudUI();
+          }
+        },
+        async pullState(opts = {}) {
+          if (!this.isConfigured()) {
+            if (!opts.silent) showToast('Sistem Awan Google belum disambungkan.', 'info');
+            return false;
+          }
+          App.cloud.syncing = true;
+          App.cloud.lastError = '';
+          this.updateCloudUI();
+          try {
+            const res = await this.call('getState', {}, { method: 'GET', timeoutMs: 25000 });
+            if (!res || !res.ok || !res.state) {
+              throw new Error((res && res.error) || 'Gagal membaca data daripada Google Sheet.');
+            }
+            const cloudState = normalizeState(res.state);
+            App.cloud.connected = true;
+            App.cloud.lastSyncAt = new Date().toISOString();
+            App.cloud.sheetUrl = res.sheetUrl || App.cloud.sheetUrl;
+            App.cloud.folderUrl = res.folderUrl || App.cloud.folderUrl;
+            saveCloudPrefs();
+
+            // Terapkan data awan jika diminta secara paksa atau awan lebih baharu/tiada cache
+            const localTime = App.state && App.state.updatedAt ? new Date(App.state.updatedAt).getTime() : 0;
+            const cloudTime = cloudState.updatedAt ? new Date(cloudState.updatedAt).getTime() : 0;
+            if (opts.force || !opts.onlyIfNewer || cloudTime >= localTime) {
+              App.state = cloudState;
+              StorageDB.writeJSON(STORAGE_KEY, App.state);
+              applyThemes();
+              renderCover();
+              if (App.currentView === 'library') renderLibrary();
+              if (!document.getElementById('adminModal').classList.contains('hidden')) {
+                AdminPanel.renderSectionsList();
+                AdminPanel.loadCoverForm();
+              }
+            }
+            if (!opts.silent) {
+              showToast('Data terkini daripada Awan Google berjaya dimuat turun!', 'success');
+            }
+            return true;
+          } catch (err) {
+            App.cloud.connected = false;
+            App.cloud.lastError = err.message;
+            if (!opts.silent) showToast('Ralat segerak awan: ' + err.message, 'error');
+            return false;
+          } finally {
+            App.cloud.syncing = false;
+            this.updateCloudUI();
+          }
+        },
+        async pushState(opts = {}) {
+          if (!this.isConfigured()) {
+            if (!opts.silent) showToast('Sistem Awan Google belum disambungkan.', 'warn');
+            return false;
+          }
+          if (!App.isAdmin || !App.adminPasscode) {
+            if (!opts.silent) showToast('Sila log masuk Admin untuk menghantar perubahan ke awan.', 'warn');
+            return false;
+          }
+          App.cloud.syncing = true;
+          App.cloud.lastError = '';
+          this.updateCloudUI();
+          try {
+            const res = await this.call('saveState', { state: App.state }, { method: 'POST', timeoutMs: 30000 });
+            if (!res || !res.ok) {
+              throw new Error((res && res.error) || 'Gagal menyimpan data ke Google Sheet.');
+            }
+            App.cloud.connected = true;
+            App.cloud.lastSyncAt = new Date().toISOString();
+            App.cloud.sheetUrl = res.sheetUrl || App.cloud.sheetUrl;
+            App.cloud.folderUrl = res.folderUrl || App.cloud.folderUrl;
+            saveCloudPrefs();
+            if (res.state) {
+              App.state = normalizeState(res.state);
+              StorageDB.writeJSON(STORAGE_KEY, App.state);
+            }
+            if (!opts.silent) {
+              showToast('Semua perubahan berjaya disimpan ke Google Sheet!', 'success');
+            } else {
+              showToast('Perubahan disegerakkan ke awan ✓', 'success');
+            }
+            return true;
+          } catch (err) {
+            App.cloud.lastError = err.message;
+            showToast('Gagal simpan ke awan: ' + err.message, 'error');
+            return false;
+          } finally {
+            App.cloud.syncing = false;
+            this.updateCloudUI();
+          }
+        },
+        async uploadPdfFile(file, sectionCode) {
+          if (!this.isConfigured()) {
+            throw new Error('Sistem Awan Google belum disambungkan.');
+          }
+          if (file.size > 13 * 1024 * 1024) {
+            throw new Error('Saiz fail melebihi had 13 MB untuk muat naik terus Web App. Sila mampatkan fail atau muat naik ke Drive manual dan guna "Pautan Drive".');
+          }
+          const b64 = await fileToBase64(file);
+          const safeName = `${sectionCode ? sectionCode + '-' : ''}${file.name}`;
+          const res = await this.call('uploadPdf', {
+            fileName: safeName,
+            mimeType: 'application/pdf',
+            base64: b64
+          }, { method: 'POST', timeoutMs: 120000 });
+          if (!res || !res.ok) {
+            throw new Error((res && res.error) || 'Muat naik PDF ke Google Drive gagal.');
+          }
+          if (res.folderUrl) {
+            App.cloud.folderUrl = res.folderUrl;
+            saveCloudPrefs();
+          }
+          if (res.sharingWarning) {
+            showToast(res.sharingWarning, 'warn');
+          }
+          return res;
+        },
+        async uploadLogoFile(file) {
+          if (!this.isConfigured()) {
+            throw new Error('Sistem Awan Google belum disambungkan.');
+          }
+          if (file.size > 3 * 1024 * 1024) {
+            throw new Error('Saiz logo melebihi 3 MB.');
+          }
+          const b64 = await fileToBase64(file);
+          const res = await this.call('uploadLogo', {
+            fileName: file.name,
+            mimeType: file.type || 'image/png',
+            base64: b64
+          }, { method: 'POST', timeoutMs: 60000 });
+          if (!res || !res.ok) {
+            throw new Error((res && res.error) || 'Muat naik logo ke Google Drive gagal.');
+          }
+          if (res.sharingWarning) showToast(res.sharingWarning, 'warn');
+          return res;
+        }
+      };
+
+      /* ---------------------------------------------------------
+         7. PENJANA PDF CONTOH (SAH PDF-1.4, BOLEH ZOOM & CARI)
          --------------------------------------------------------- */
       const SamplePdfGenerator = {
         asciiSafe(str) {
@@ -1534,14 +2771,9 @@
           const lines = [];
           let cur = '';
           words.forEach((w) => {
-            if (!cur) {
-              cur = w;
-            } else if ((cur + ' ' + w).length <= maxChars) {
-              cur += ' ' + w;
-            } else {
-              lines.push(cur);
-              cur = w;
-            }
+            if (!cur) cur = w;
+            else if ((cur + ' ' + w).length <= maxChars) cur += ' ' + w;
+            else { lines.push(cur); cur = w; }
           });
           if (cur) lines.push(cur);
           return lines.length ? lines : [''];
@@ -1575,11 +2807,10 @@
           };
 
           const year = cfg.year || '2027';
-          const school = cfg.schoolName || 'Sekolah Rendah Agama Tarbiyyah Islamiyah';
+          const school = cfg.schoolName || APP_SCHOOL_DEFAULT;
           const code = sec.code || '01';
           const category = sec.category || 'Pengurusan';
 
-          // Muka 1: Kulit Ringkasan Bahagian
           let p1 = '';
           p1 += cmd.rect(0, 700, 595, 142, primary, null);
           p1 += cmd.rect(0, 694, 595, 6, gold, null);
@@ -1592,17 +2823,15 @@
             ty -= 26;
           });
 
-          // Kotak notis contoh
           p1 += cmd.rect(48, 592, 499, 72, softBg, gold);
           p1 += cmd.text('DOKUMEN CONTOH (PRATONTON SEMENTARA)', 66, 642, 11, 'F2', primary);
           this.wrapLines(
-            `Ini ialah fail PDF contoh terbina untuk menguji fungsi zoom jelas, mod pembentangan, dan carian kata kunci. Sila gantikan dengan fail PDF sebenar Canva anda melalui Panel Admin.`,
+            'Ini ialah fail PDF contoh terbina untuk menguji fungsi zoom jelas, mod pembentangan, dan carian kata kunci. Sila gantikan dengan fail PDF sebenar anda ke Google Drive melalui Panel Admin.',
             76
           ).slice(0, 3).forEach((ln, idx) => {
             p1 += cmd.text(ln, 66, 623 - idx * 14, 9.5, 'F1', muted);
           });
 
-          // Ringkasan kandungan bahagian
           p1 += cmd.text('Ringkasan & Skop Bahagian', 48, 558, 14, 'F2', primary);
           p1 += cmd.line(48, 550, 547, 550, gold, 1.2);
           let y = 528;
@@ -1631,10 +2860,9 @@
           });
 
           p1 += cmd.line(48, 58, 547, 58, border, 0.8);
-          p1 += cmd.text(`Buku Digital Pengurusan Takwim & Organisasi ${year} - ${school}`, 48, 42, 8.5, 'F3', muted);
+          p1 += cmd.text(`${APP_FULL_NAME} - ${school}`, 48, 42, 8.5, 'F3', muted);
           p1 += cmd.text('Muka 1 / 2', 498, 42, 8.5, 'F2', primary);
 
-          // Muka 2: Jadual Contoh (boleh dicari dengan kata kunci: 2027, cuti, mesyuarat, guru, takwim)
           let p2 = '';
           p2 += cmd.rect(0, 772, 595, 70, primary, null);
           p2 += cmd.rect(0, 768, 595, 4, gold, null);
@@ -1667,7 +2895,7 @@
                 ['Perkara 3', 'Penyelarasan tarikh program dengan Takwim Sekolah 2027', 'Tindakan'],
                 ['Perkara 4', 'Semakan ejaan nama guru dan jawatankuasa berkaitan', 'Penting'],
                 ['Perkara 5', 'Pengesahan pindaan selepas mesyuarat guru', 'Menunggu'],
-                ['Perkara 6', 'Muat naik versi PDF rasmi melalui Panel Admin', 'Admin'],
+                ['Perkara 6', 'Muat naik PDF rasmi ke Google Drive (Panel Admin)', 'Admin'],
                 ['Perkara 7', 'Makluman cetakan buku pengurusan fizikal', 'Susulan']
               ];
 
@@ -1685,16 +2913,15 @@
             p2 += cmd.text(row[2], 435, ry + 8, 9, 'F2', muted);
           });
 
-          // Kotak tip carian
           p2 += cmd.rect(48, 355, 499, 70, softBg, border);
           p2 += cmd.text('Cara Menggantikan PDF Contoh Ini:', 64, 403, 10.5, 'F2', primary);
           p2 += cmd.text('1. Klik butang Admin dan masukkan kata laluan pentadbir.', 64, 386, 9.5, 'F1', ink);
-          p2 += cmd.text('2. Klik Sunting pada bahagian ini, kemudian pilih Muat Naik PDF, Pautan Fail atau Google Drive.', 64, 370, 9.5, 'F1', ink);
+          p2 += cmd.text('2. Klik Sunting -> pilih Awan (Drive) untuk muat naik terus ke Google Drive sekolah.', 64, 370, 9.5, 'F1', ink);
 
           p2 += cmd.text('Nota: Eksport fail Canva sebagai PDF Standard (jangan aktifkan Flatten PDF) supaya teks boleh dicari.', 48, 320, 9.5, 'F3', muted);
 
           p2 += cmd.line(48, 58, 547, 58, border, 0.8);
-          p2 += cmd.text(`Buku Digital Pengurusan Takwim & Organisasi ${year} - ${school}`, 48, 42, 8.5, 'F3', muted);
+          p2 += cmd.text(`${APP_FULL_NAME} - ${school}`, 48, 42, 8.5, 'F3', muted);
           p2 += cmd.text('Muka 2 / 2', 498, 42, 8.5, 'F2', primary);
 
           const pages = [p1, p2];
@@ -1752,32 +2979,68 @@
       };
 
       /* ---------------------------------------------------------
-         7. PAPARAN KULIT BUKU & PERPUSTAKAAN (COVER & LIBRARY)
+         8. PAPARAN KULIT BUKU & PERPUSTAKAAN (COVER & LIBRARY)
          --------------------------------------------------------- */
+      function computeMeetingCountdown(dateStr) {
+        if (!dateStr) return null;
+        const target = new Date(dateStr + 'T00:00:00');
+        if (isNaN(target.getTime())) return null;
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+        const formatted = target.toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+        if (diffDays < 0) return null;
+        if (diffDays === 0) return { label: `Hari Ini • ${formatted}`, urgent: true };
+        return { label: `${diffDays} hari lagi • Mesyuarat (${formatted})`, urgent: diffDays <= 7 };
+      }
+
       function renderCover() {
         const cfg = App.state.config;
-        document.getElementById('coverTitle').textContent = cfg.title;
-        document.getElementById('coverSchool').textContent = cfg.schoolName;
-        document.getElementById('coverYear').textContent = cfg.year;
-        document.getElementById('coverSubtitle').textContent = cfg.subtitle;
+        const title = cfg.title || APP_TITLE_BASE;
+        const school = cfg.schoolName || APP_SCHOOL_DEFAULT;
+        const year = cfg.year || '2027';
+
+        document.getElementById('coverTitle').textContent = title;
+        document.getElementById('coverSchool').textContent = school;
+        document.getElementById('coverYear').textContent = year;
+        document.getElementById('coverSubtitle').textContent = cfg.subtitle || '“Berilmu, Beramal, Berjihad”';
+
+        const pill = document.getElementById('coverMeetingPill');
+        const cd = computeMeetingCountdown(cfg.meetingDate);
+        if (cd || (cfg.meetingNote && cfg.meetingNote.trim())) {
+          pill.classList.remove('hidden');
+          const parts = [];
+          if (cd) parts.push(`<span class="font-bold text-amber-300">${escapeHtml(cd.label)}</span>`);
+          if (cfg.meetingNote && cfg.meetingNote.trim()) {
+            parts.push(`<div class="opacity-90 mt-0.5 line-clamp-2">${escapeHtml(cfg.meetingNote.trim())}</div>`);
+          }
+          pill.innerHTML = parts.join('');
+        } else {
+          pill.classList.add('hidden');
+        }
 
         const logoWrap = document.getElementById('coverLogoWrap');
         if (cfg.logoUrl && cfg.logoUrl.trim()) {
-          logoWrap.innerHTML = `<img src="${escapeHtml(cfg.logoUrl)}" alt="Logo Sekolah" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.parentElement.innerHTML = window.__fallbackEmblem;" />`;
           window.__fallbackEmblem = OFFICIAL_EMBLEM_SVG;
+          logoWrap.innerHTML = `<img src="${escapeHtml(cfg.logoUrl)}" alt="Logo Sekolah" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.parentElement.innerHTML = window.__fallbackEmblem;" />`;
         } else {
           logoWrap.innerHTML = OFFICIAL_EMBLEM_SVG;
         }
 
-        document.title = `${cfg.title} ${cfg.year} — ${cfg.schoolName}`;
+        const fullDisplay = title.includes(year) ? title : `${title} ${year}`;
+        document.title = `${fullDisplay} — ${school}`;
+        CloudAPI.updateCloudUI();
       }
 
       function getSourceMeta(sec) {
+        if (sec.sourceType === 'cloud') {
+          return { label: 'Awan Drive', cls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200 border-sky-300/70' };
+        }
         if (sec.sourceType === 'upload') {
           return { label: 'PDF Lokal', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 border-emerald-300/70' };
         }
         if (sec.sourceType === 'url' && sec.pdfUrl) {
-          return { label: 'PDF Rasmi', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200 border-blue-300/70' };
+          return { label: 'PDF Rasmi', cls: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200 border-indigo-300/70' };
         }
         if (sec.sourceType === 'gdrive' && sec.gdriveUrl) {
           return { label: 'G-Drive', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 border-amber-300/70' };
@@ -1787,21 +3050,34 @@
 
       function renderLibrary() {
         const cfg = App.state.config;
-        const headerBaseTitle = cfg.title || 'Buku Digital Pengurusan Takwim dan Organisasi';
+        const headerBaseTitle = cfg.title || APP_TITLE_BASE;
         const headerYear = cfg.year || '2027';
         const fullHeaderTitle = headerBaseTitle.includes(headerYear)
           ? headerBaseTitle
           : `${headerBaseTitle} ${headerYear}`.trim();
+
         document.getElementById('headerTitle').textContent = fullHeaderTitle;
-        document.getElementById('headerSchool').textContent = cfg.schoolName;
-        document.getElementById('libFooterText').textContent = `© ${headerYear} ${cfg.schoolName} • ${headerBaseTitle}`;
+        document.getElementById('headerSchool').textContent = cfg.schoolName || APP_SCHOOL_DEFAULT;
+        document.getElementById('libFooterText').textContent = `© ${headerYear} ${cfg.schoolName || APP_SCHOOL_DEFAULT} • ${fullHeaderTitle}`;
+
+        // Sepanduk Pengumuman Rasmi
+        const annBanner = document.getElementById('libAnnouncementBanner');
+        const noteText = (cfg.meetingNote || '').trim();
+        const cd = computeMeetingCountdown(cfg.meetingDate);
+        if (noteText) {
+          annBanner.classList.remove('hidden');
+          document.getElementById('announceHeading').textContent = cd ? `Makluman Rasmi • ${cd.label}` : 'Makluman Rasmi Pengurusan';
+          document.getElementById('announceText').textContent = noteText;
+        } else {
+          annBanner.classList.add('hidden');
+        }
 
         // Admin visual indicators
         document.getElementById('libAdminLabel').textContent = App.isAdmin ? 'Admin Aktif' : 'Admin';
         document.getElementById('libAdminIcon').innerHTML = App.isAdmin ? ICONS.unlock : ICONS.lock;
         document.getElementById('adminActiveBanner').classList.toggle('hidden', !App.isAdmin);
+        CloudAPI.updateCloudUI();
 
-        // Senarai bahagian aktif mengikut peranan (Admin / Guru)
         const allForStats = App.isAdmin ? App.state.sections : App.state.sections.filter((s) => s.visible !== false);
 
         // Category filter pills
@@ -1815,9 +3091,7 @@
         filterBar.innerHTML = cats.map((cat) => {
           const active = cat === App.libCategory;
           return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
-            active
-              ? 'text-white border-transparent shadow-sm'
-              : 'hover:border-amber-400/70 opacity-85'
+            active ? 'text-white border-transparent shadow-sm' : 'hover:border-amber-400/70 opacity-85'
           }" style="${active ? 'background: var(--brand-deep);' : 'background-color: var(--paper-card); border-color: var(--paper-border);'}">${escapeHtml(cat)}</button>`;
         }).join('');
 
@@ -1980,18 +3254,19 @@
       }
 
       /* ---------------------------------------------------------
-         8. PEMBACA & PEMBENTANGAN PDF (PDF.JS + SEARCH + LASER)
+         9. PEMBACA & PEMBENTANGAN PDF (PDF.JS + GOOGLE DRIVE HYBRID)
          --------------------------------------------------------- */
       const PdfViewer = {
         pdfDoc: null,
         currentSection: null,
         currentDownloadBlobUrl: null,
         currentDownloadName: 'dokumen.pdf',
+        currentDriveFileId: '',
         currentPage: 1,
         totalPages: 0,
         scale: 1.0,
-        fitMode: 'width', // 'width' | 'page' | 'manual'
-        viewMode: 'continuous', // 'continuous' | 'single'
+        fitMode: 'width',
+        viewMode: 'continuous',
         pageContainers: [],
         renderedPages: new Set(),
         textCache: new Map(),
@@ -2013,7 +3288,7 @@
           }
         },
 
-        async open(sectionId) {
+        async open(sectionId, opts = {}) {
           const sec = App.state.sections.find((s) => s.id === sectionId);
           if (!sec) return;
 
@@ -2026,48 +3301,70 @@
           document.getElementById('viewerTitle').textContent = `${sec.code ? 'BAB ' + sec.code + ' • ' : ''}${sec.title}`;
           document.getElementById('viewerSubtitle').textContent = sec.subtitle || sec.category || 'Dokumen Pengurusan 2027';
 
-          // Google Drive Embed Fallback
-          if (sec.sourceType === 'gdrive' && sec.gdriveUrl) {
-            const fileId = extractGdriveId(sec.gdriveUrl);
-            if (!fileId) {
-              this.showError('Pautan Google Drive tidak sah. Pastikan formatnya mengandungi "/file/d/ID_FAIL/view".', sec.gdriveUrl);
-              return;
-            }
-            document.getElementById('pdfToolbar').classList.add('hidden');
-            document.getElementById('pdfPagesWrapper').classList.add('hidden');
-            document.getElementById('gdriveWrapper').classList.remove('hidden');
-            document.getElementById('gdriveIframe').src = `https://drive.google.com/file/d/${fileId}/preview`;
-            document.getElementById('gdriveDirectLink').href = sec.gdriveUrl;
-            this.currentDownloadName = (sec.title || 'dokumen') + '.pdf';
-            this.currentDownloadBlobUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
-            document.getElementById('viewerSubtitle').textContent = 'Mod Google Drive Embed';
+          const isDriveBased = (sec.sourceType === 'gdrive' || sec.sourceType === 'cloud') && (sec.driveFileId || sec.gdriveUrl);
+          const fileId = sec.driveFileId || extractGdriveId(sec.gdriveUrl || '');
+          this.currentDriveFileId = isDriveBased ? fileId : '';
+
+          // Jika sumber Google Drive & tidak dipaksa buka melalui PDF.js
+          if (isDriveBased && !opts.forcePdfJs) {
+            this.showDriveEmbed(sec, fileId);
             return;
           }
 
           document.getElementById('pdfToolbar').classList.remove('hidden');
           document.getElementById('gdriveWrapper').classList.add('hidden');
           document.getElementById('pdfPagesWrapper').classList.remove('hidden');
+          document.getElementById('switchToDriveBtn').classList.toggle('hidden', !isDriveBased);
           this.showLoading(true, 'Menyediakan pemapar PDF beresolusi tinggi...');
 
-          // Tunggu sebentar jika CDN PDF.js masih dimuat turun
           let attempts = 0;
-          while (!window.pdfjsLib && attempts < 20) {
+          while (!window.pdfjsLib && attempts < 25) {
             await new Promise((r) => setTimeout(r, 150));
             attempts++;
           }
           if (!window.pdfjsLib) {
             this.showLoading(false);
-            this.showError('Pustaka PDF.js gagal dimuatkan (mungkin capaian internet terputus). Anda masih boleh memuat turun fail jika tersedia.', sec.pdfUrl || '');
+            this.showError('Pustaka PDF.js gagal dimuatkan (mungkin capaian internet terputus).', sec.pdfUrl || sec.gdriveUrl || '');
             return;
           }
           this.ensureWorker();
 
           try {
             let task = null;
-            if (sec.sourceType === 'upload') {
+            if (isDriveBased && opts.forcePdfJs) {
+              if (!fileId) throw new Error('ID fail Google Drive tidak sah.');
+              const cacheKey = `cloud-${fileId}`;
+              let cached = null;
+              try { cached = await StorageDB.getFile(cacheKey); } catch (e) {}
+
+              if (cached && cached.blob) {
+                const buf = await cached.blob.arrayBuffer();
+                this.currentDownloadBlobUrl = URL.createObjectURL(cached.blob);
+                this.currentDownloadName = cached.fileName || sec.fileName || `${sec.title}.pdf`;
+                task = window.pdfjsLib.getDocument({ data: new Uint8Array(buf) });
+                document.getElementById('viewerSubtitle').textContent = `Awan Drive (Cache Pantas) • ${formatBytes(cached.size)}`;
+              } else {
+                if (!CloudAPI.isConfigured()) {
+                  throw new Error('Sistem Awan Google perlu disambungkan untuk memproses PDF Drive dalam Mod Carian & Laser.');
+                }
+                this.showLoading(true, 'Menstrim fail PDF daripada Google Drive untuk carian & laser...');
+                const res = await CloudAPI.call('getPdfBase64', { fileId }, { method: 'GET', timeoutMs: 65000 });
+                if (!res || !res.ok || !res.base64) {
+                  throw new Error((res && res.error) || 'Gagal mengambil fail PDF daripada Google Drive.');
+                }
+                const bytes = base64ToUint8Array(res.base64);
+                const blob = new Blob([bytes], { type: 'application/pdf' });
+                // Simpan cache tempatan supaya buka kali kedua serta-merta
+                StorageDB.saveFile(cacheKey, blob, res.fileName || sec.fileName || `${sec.title}.pdf`).catch(() => {});
+                this.currentDownloadBlobUrl = URL.createObjectURL(blob);
+                this.currentDownloadName = res.fileName || sec.fileName || `${sec.title}.pdf`;
+                task = window.pdfjsLib.getDocument({ data: bytes });
+                document.getElementById('viewerSubtitle').textContent = `Awan Drive (PDF.js) • ${formatBytes(res.size || bytes.length)}`;
+              }
+            } else if (sec.sourceType === 'upload') {
               const rec = await StorageDB.getFile(sec.id);
               if (!rec || !rec.blob) {
-                throw new Error('Fail PDF muat naik tidak ditemui pada peranti ini (mungkin dimuat naik dari peranti lain). Gunakan "Pautan PDF / GitHub" untuk perkongsian semua peranti.');
+                throw new Error('Fail PDF muat naik lokal tidak ditemui pada peranti ini. Gunakan sumber "Awan (Drive)" untuk perkongsian semua guru.');
               }
               const arrBuf = await rec.blob.arrayBuffer();
               this.currentDownloadBlobUrl = URL.createObjectURL(rec.blob);
@@ -2080,7 +3377,6 @@
               task = window.pdfjsLib.getDocument({ url: sec.pdfUrl, withCredentials: false });
               document.getElementById('viewerSubtitle').textContent = 'Fail PDF Rasmi';
             } else {
-              // Jana PDF contoh sebenar yang boleh dizoom & dicari kata kunci
               const bytes = SamplePdfGenerator.buildPdfBytes(sec, App.state.config);
               const blob = new Blob([bytes], { type: 'application/pdf' });
               this.currentDownloadBlobUrl = URL.createObjectURL(blob);
@@ -2103,8 +3399,33 @@
             this.updateNavButtons();
           } catch (err) {
             this.showLoading(false);
-            this.showError(err?.message || 'Gagal membuka fail PDF. Pastikan pautan fail sah dan membenarkan akses (CORS).', sec.pdfUrl || '');
+            this.showError(err?.message || 'Gagal membuka fail PDF.', sec.pdfUrl || sec.gdriveUrl || '');
           }
+        },
+
+        async showDriveEmbed(sec, fileId) {
+          if (!fileId) {
+            this.showError('Pautan Google Drive tidak sah. Pastikan formatnya mengandungi "/file/d/ID_FAIL/view".', sec.gdriveUrl || '');
+            return;
+          }
+          document.getElementById('pdfToolbar').classList.add('hidden');
+          document.getElementById('pdfPagesWrapper').classList.add('hidden');
+          document.getElementById('switchToDriveBtn').classList.add('hidden');
+          document.getElementById('gdriveWrapper').classList.remove('hidden');
+          document.getElementById('gdriveIframe').src = `https://drive.google.com/file/d/${fileId}/preview`;
+          document.getElementById('gdriveDirectLink').href = sec.gdriveUrl || `https://drive.google.com/file/d/${fileId}/view`;
+          this.currentDownloadName = sec.fileName || ((sec.title || 'dokumen') + '.pdf');
+          this.currentDownloadBlobUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
+          document.getElementById('viewerSubtitle').textContent = sec.fileName
+            ? `Google Drive • ${sec.fileName}${sec.fileSize ? ' (' + formatBytes(sec.fileSize) + ')' : ''}`
+            : 'Mod Google Drive Embed';
+
+          const pdfJsBtn = document.getElementById('loadPdfJsFromCloudBtn');
+          let isCached = false;
+          try { isCached = !!(await StorageDB.getFile(`cloud-${fileId}`)); } catch (e) {}
+          const canStream = CloudAPI.isConfigured() || isCached;
+          pdfJsBtn.classList.toggle('hidden', !canStream);
+          pdfJsBtn.textContent = isCached ? 'Mod Carian & Laser (PDF.js • Cache)' : 'Mod Carian & Laser (PDF.js)';
         },
 
         resetViewerState() {
@@ -2134,6 +3455,7 @@
           document.getElementById('pdfPagesWrapper').innerHTML = '';
           document.getElementById('thumbSidebar').innerHTML = '';
           document.getElementById('thumbSidebar').classList.add('hidden');
+          document.getElementById('switchToDriveBtn').classList.add('hidden');
           this.thumbVisible = false;
           document.getElementById('gdriveIframe').src = 'about:blank';
           document.getElementById('pdfErrorState').classList.add('hidden');
@@ -2560,7 +3882,7 @@
       };
 
       /* ---------------------------------------------------------
-         9. CATATAN MESYUARAT GURU (NOTES MANAGER)
+         10. CATATAN MESYUARAT GURU (NOTES MANAGER - PERIBADI)
          --------------------------------------------------------- */
       const NotesManager = {
         load() {
@@ -2593,7 +3915,7 @@
             secBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold border transition';
             secBtn.style.background = 'transparent';
             secBtn.style.borderColor = 'var(--paper-border)';
-            document.getElementById('noteContextLabel').textContent = 'Catatan Umum — Mesyuarat Guru & Takwim 2027';
+            document.getElementById('noteContextLabel').textContent = `Catatan Umum — ${APP_FULL_NAME}`;
             document.getElementById('noteTextarea').value = App.notes.general || '';
           } else {
             secBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold text-white transition';
@@ -2608,59 +3930,86 @@
           document.getElementById('noteCharCount').textContent = document.getElementById('noteTextarea').value.length + ' aksara';
         },
         saveInput(val) {
-          if (App.noteTab === 'general') {
-            App.notes.general = val;
-          } else if (App.activeSectionId) {
-            App.notes.sections[App.activeSectionId] = val;
-          }
+          if (App.noteTab === 'general') App.notes.general = val;
+          else if (App.activeSectionId) App.notes.sections[App.activeSectionId] = val;
           StorageDB.writeJSON(NOTES_KEY, App.notes);
           document.getElementById('noteCharCount').textContent = val.length + ' aksara';
           document.getElementById('noteSavedStatus').textContent = 'Tersimpan ✓';
         },
         compileAll() {
-          let text = `CATATAN PERIBADI — ${App.state.config.title} ${App.state.config.year}\n${App.state.config.schoolName}\n==================================================\n\n`;
+          let text = `CATATAN PERIBADI — ${APP_FULL_NAME}\n${App.state.config.schoolName}\n==================================================\n\n`;
           text += `[CATATAN UMUM]\n${App.notes.general || '(Tiada catatan)'}\n\n`;
           App.state.sections.forEach((s) => {
             const n = App.notes.sections[s.id];
-            if (n && n.trim()) {
-              text += `[BAB ${s.code || ''} — ${s.title}]\n${n}\n\n`;
-            }
+            if (n && n.trim()) text += `[BAB ${s.code || ''} — ${s.title}]\n${n}\n\n`;
           });
           return text;
         }
       };
 
       /* ---------------------------------------------------------
-         10. PANEL ADMIN (PASSWORD 24524, CRUD, SORT, DRAG-DROP, PDF)
+         11. PANEL ADMIN (KANDUNGAN, KULIT, AWAN GOOGLE, SANDARAN)
          --------------------------------------------------------- */
       const AdminPanel = {
-        openGateOrPanel() {
+        openGateOrPanel(targetTab = 'sections') {
           if (App.isAdmin) {
-            this.openPanel();
+            this.openPanel(targetTab);
           } else {
+            this._pendingTab = targetTab;
             document.getElementById('adminPasswordInput').value = '';
             document.getElementById('passErrorMsg').classList.add('hidden');
+            document.getElementById('passModalHint').textContent = CloudAPI.isConfigured()
+              ? 'Kata laluan akan disahkan dengan pelayan Google Apps Script'
+              : 'Masukkan kata laluan admin untuk mengurus dokumen';
             document.getElementById('passwordModal').classList.remove('hidden');
             setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
           }
         },
-        verifyPassword(input) {
-          if (input === ADMIN_PASSCODE) {
-            App.isAdmin = true;
-            document.getElementById('passwordModal').classList.add('hidden');
-            showToast('Akses Pentadbir dibuka.', 'success');
-            if (App.currentView === 'library') renderLibrary();
-            this.openPanel();
-          } else {
-            const card = document.getElementById('passwordCard');
-            document.getElementById('passErrorMsg').classList.remove('hidden');
-            card.classList.remove('animate-shake');
-            void card.offsetWidth;
-            card.classList.add('animate-shake');
+        async verifyPassword(input) {
+          const btn = document.getElementById('passSubmitBtn');
+          btn.disabled = true;
+          btn.textContent = 'Mengesahkan...';
+
+          try {
+            let valid = false;
+            if (CloudAPI.isConfigured()) {
+              try {
+                const res = await CloudAPI.call('verifyAdmin', { passcode: input }, { method: 'POST', timeoutMs: 15000 });
+                valid = !!(res && res.ok && res.valid);
+                if (valid) App.cloud.connected = true;
+              } catch (netErr) {
+                // Jika luar talian, benarkan semakan kata laluan lalai untuk akses lokal sahaja
+                valid = (input === DEFAULT_ADMIN_PASSCODE);
+                if (valid) {
+                  showToast('Mod luar talian: log masuk menggunakan akses lokal.', 'warn');
+                }
+              }
+            } else {
+              valid = (input === DEFAULT_ADMIN_PASSCODE);
+            }
+
+            if (valid) {
+              App.isAdmin = true;
+              App.adminPasscode = input;
+              document.getElementById('passwordModal').classList.add('hidden');
+              showToast('Akses Pentadbir dibuka.', 'success');
+              if (App.currentView === 'library') renderLibrary();
+              this.openPanel(this._pendingTab || 'sections');
+            } else {
+              const card = document.getElementById('passwordCard');
+              document.getElementById('passErrorMsg').classList.remove('hidden');
+              card.classList.remove('animate-shake');
+              void card.offsetWidth;
+              card.classList.add('animate-shake');
+            }
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Log Masuk Admin';
           }
         },
         lock() {
           App.isAdmin = false;
+          App.adminPasscode = '';
           document.getElementById('adminModal').classList.add('hidden');
           showToast('Panel Admin dikunci semula.', 'info');
           renderLibrary();
@@ -2672,17 +4021,28 @@
         switchTab(tab) {
           document.querySelectorAll('.admin-tab').forEach((btn) => {
             const active = btn.dataset.adminTab === tab;
-            btn.className = `admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap ${
+            btn.className = `admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap inline-flex items-center gap-1.5 ${
               active ? 'border-amber-500 text-amber-800 dark:text-amber-300' : 'border-transparent opacity-65 hover:opacity-100'
             }`;
           });
           document.getElementById('adminTabSections').classList.toggle('hidden', tab !== 'sections');
           document.getElementById('adminTabCover').classList.toggle('hidden', tab !== 'cover');
+          document.getElementById('adminTabCloud').classList.toggle('hidden', tab !== 'cloud');
           document.getElementById('adminTabBackup').classList.toggle('hidden', tab !== 'backup');
 
           if (tab === 'sections') this.renderSectionsList();
           if (tab === 'cover') this.loadCoverForm();
+          if (tab === 'cloud') this.loadCloudTab();
           if (tab === 'backup') this.updateStorageLabel();
+        },
+        loadCloudTab() {
+          document.getElementById('cloudGasUrlInput').value = App.cloud.gasUrl || '';
+          document.getElementById('cloudAutoSyncToggle').checked = App.cloud.autoSync !== false;
+          const preview = document.getElementById('gasCodePreview');
+          if (preview && !preview.textContent.trim()) {
+            preview.textContent = CloudAPI.getGasTemplate();
+          }
+          CloudAPI.updateCloudUI();
         },
         renderSectionsList() {
           const box = document.getElementById('adminSectionsList');
@@ -2694,6 +4054,16 @@
           box.innerHTML = App.state.sections.map((sec, idx) => {
             const c = BADGE_COLORS[sec.color] || BADGE_COLORS.emerald;
             const src = getSourceMeta(sec);
+            const detailLine = sec.sourceType === 'cloud' && sec.fileName
+              ? `Google Drive: ${sec.fileName}${sec.fileSize ? ' (' + formatBytes(sec.fileSize) + ')' : ''}`
+              : sec.sourceType === 'upload' && sec.fileName
+              ? `Fail Lokal: ${sec.fileName}`
+              : sec.sourceType === 'url' && sec.pdfUrl
+              ? sec.pdfUrl
+              : sec.sourceType === 'gdrive' && sec.gdriveUrl
+              ? 'Pautan Google Drive'
+              : 'PDF Contoh Automatik';
+
             return `
               <div draggable="true" data-drag-id="${escapeHtml(sec.id)}" class="admin-sec-row rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center gap-3 transition" style="background-color: var(--paper-card); border-color: var(--paper-border);">
                 <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -2708,11 +4078,10 @@
                       ${sec.visible === false ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">Disembunyikan</span>' : ''}
                     </div>
                     <h4 class="font-bold text-sm truncate">${escapeHtml(sec.title)}</h4>
-                    <p class="text-[11px] opacity-65 truncate">${escapeHtml(sec.sourceType === 'upload' && sec.fileName ? 'Fail: ' + sec.fileName : (sec.sourceType === 'url' && sec.pdfUrl ? sec.pdfUrl : (sec.sourceType === 'gdrive' && sec.gdriveUrl ? 'Pautan Google Drive' : 'PDF Contoh Automatik')))}</p>
+                    <p class="text-[11px] opacity-65 truncate">${escapeHtml(detailLine)}</p>
                   </div>
                 </div>
 
-                <!-- Butang Kawalan (Susun, Papar/Sembunyi, Sunting, Padam) -->
                 <div class="flex items-center justify-end gap-1.5 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0" style="border-color: var(--paper-border);">
                   <button type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Naikkan" class="p-2 rounded-lg border disabled:opacity-30 hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">${ICONS.arrowUp}</button>
                   <button type="button" data-move-down="${idx}" ${idx === App.state.sections.length - 1 ? 'disabled' : ''} title="Turunkan" class="p-2 rounded-lg border disabled:opacity-30 hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">${ICONS.arrowDown}</button>
@@ -2724,7 +4093,6 @@
             `;
           }).join('');
 
-          // Wire controls
           box.querySelectorAll('[data-move-up]').forEach((btn) => {
             btn.addEventListener('click', () => this.moveSection(parseInt(btn.dataset.moveUp, 10), -1));
           });
@@ -2749,7 +4117,6 @@
             btn.addEventListener('click', () => this.deleteSection(btn.dataset.delSec));
           });
 
-          // Wire HTML5 Drag & Drop Reorder
           box.querySelectorAll('.admin-sec-row').forEach((row) => {
             row.addEventListener('dragstart', () => {
               App.dragSrcId = row.dataset.dragId;
@@ -2793,10 +4160,22 @@
         deleteSection(id) {
           const sec = App.state.sections.find((s) => s.id === id);
           if (!sec) return;
+          const isCloudFile = sec.sourceType === 'cloud' && sec.driveFileId && CloudAPI.isConfigured();
+          const msg = isCloudFile
+            ? `Adakah anda pasti mahu memadam "${sec.title}"? Fail PDF berkaitan di folder Google Drive sekolah juga akan dipindahkan ke Tong Sampah (Trash).`
+            : `Adakah anda pasti mahu memadam "${sec.title}" bersama pautan fail PDF berkaitan?`;
           showConfirm(
             'Padam Bahagian?',
-            `Adakah anda pasti mahu memadam "${sec.title}" bersama pautan fail PDF berkaitan?`,
+            msg,
             async () => {
+              if (isCloudFile) {
+                try {
+                  await CloudAPI.call('deleteDriveFile', { fileId: sec.driveFileId });
+                  await StorageDB.deleteFile(`cloud-${sec.driveFileId}`);
+                } catch (err) {
+                  showToast('Nota: Fail Drive mungkin perlu dipadam manual (' + err.message + ')', 'warn');
+                }
+              }
               App.state.sections = App.state.sections.filter((s) => s.id !== id);
               await StorageDB.deleteFile(id);
               saveState();
@@ -2812,6 +4191,8 @@
           const sec = id ? App.state.sections.find((s) => s.id === id) : null;
           App.pendingUploadFile = null;
           App.pendingUploadRemoved = false;
+          App.pendingCloudPdfFile = null;
+          App.pendingCloudPdfRemoved = false;
 
           document.getElementById('sectionModalTitle').textContent = sec ? 'Sunting Bahagian & PDF' : 'Tambah Bahagian Baharu';
           document.getElementById('secId').value = sec ? sec.id : '';
@@ -2824,18 +4205,34 @@
           document.getElementById('secPdfUrlInput').value = sec ? (sec.pdfUrl || '') : '';
           document.getElementById('secGdriveInput').value = sec ? (sec.gdriveUrl || '') : '';
           document.getElementById('secPdfFileInput').value = '';
+          document.getElementById('secCloudPdfInput').value = '';
+          document.getElementById('secSaveProgress').classList.add('hidden');
+          document.getElementById('saveSectionSubmitBtn').disabled = false;
 
+          // Info fail lokal
           const upInfo = document.getElementById('secUploadedInfo');
-          if (sec && sec.fileName) {
-            document.getElementById('secUploadedName').textContent = `Fail tersimpan: ${sec.fileName}`;
+          if (sec && sec.sourceType === 'upload' && sec.fileName) {
+            document.getElementById('secUploadedName').textContent = `Fail lokal: ${sec.fileName}`;
             upInfo.classList.remove('hidden');
           } else {
             upInfo.classList.add('hidden');
           }
 
+          // Info fail awan Google Drive
+          const cloudInfo = document.getElementById('secCloudUploadedInfo');
+          if (sec && sec.sourceType === 'cloud' && sec.fileName) {
+            document.getElementById('secCloudUploadedName').textContent = `Google Drive: ${sec.fileName}${sec.fileSize ? ' (' + formatBytes(sec.fileSize) + ')' : ''}`;
+            cloudInfo.classList.remove('hidden');
+          } else {
+            cloudInfo.classList.add('hidden');
+          }
+
+          document.getElementById('cloudUploadOfflineWarn').classList.toggle('hidden', CloudAPI.isConfigured());
+
           App.editingSectionIcon = sec ? (sec.icon || 'book') : 'book';
           this.renderIconPicker();
-          this.setSrcType(sec ? (sec.sourceType || 'demo') : 'upload');
+          const defaultSrc = sec ? (sec.sourceType || 'demo') : (CloudAPI.isConfigured() ? 'cloud' : 'upload');
+          this.setSrcType(defaultSrc);
           document.getElementById('sectionModal').classList.remove('hidden');
         },
         renderIconPicker() {
@@ -2855,9 +4252,10 @@
           App.editingSectionSrcType = type;
           document.querySelectorAll('.src-type-btn').forEach((btn) => {
             const active = btn.dataset.srcType === type;
-            btn.className = `src-type-btn py-2 px-2 rounded-lg border transition ${active ? 'bg-emerald-700 text-white border-emerald-700' : 'hover:bg-amber-50 dark:hover:bg-slate-800'}`;
+            btn.className = `src-type-btn py-2 px-1.5 rounded-lg border transition ${type === 'demo' && btn.dataset.srcType === 'demo' ? 'col-span-2 sm:col-span-1 ' : ''}${btn.dataset.srcType === 'demo' ? 'col-span-2 sm:col-span-1 ' : ''}${active ? 'bg-emerald-700 text-white border-emerald-700' : 'hover:bg-amber-50 dark:hover:bg-slate-800'}`;
             if (!active) btn.style.borderColor = 'var(--paper-border)';
           });
+          document.getElementById('srcPanelCloud').classList.toggle('hidden', type !== 'cloud');
           document.getElementById('srcPanelUpload').classList.toggle('hidden', type !== 'upload');
           document.getElementById('srcPanelUrl').classList.toggle('hidden', type !== 'url');
           document.getElementById('srcPanelGdrive').classList.toggle('hidden', type !== 'gdrive');
@@ -2877,64 +4275,114 @@
 
           const existing = isNew ? null : App.state.sections.find((s) => s.id === id);
           let fileName = existing ? (existing.fileName || '') : '';
-          let sourceType = App.editingSectionSrcType;
+          let fileSize = existing ? (Number(existing.fileSize) || 0) : 0;
+          let driveFileId = existing ? (existing.driveFileId || '') : '';
+          let gdriveUrl = document.getElementById('secGdriveInput').value.trim();
           const pdfUrl = document.getElementById('secPdfUrlInput').value.trim();
-          const gdriveUrl = document.getElementById('secGdriveInput').value.trim();
+          const sourceType = App.editingSectionSrcType;
+          const code = document.getElementById('secCode').value.trim() || String(App.state.sections.length + 1).padStart(2, '0');
 
-          if (App.pendingUploadRemoved) {
-            await StorageDB.deleteFile(id);
-            fileName = '';
-          }
+          const progBox = document.getElementById('secSaveProgress');
+          const progTxt = document.getElementById('secSaveProgressText');
+          const submitBtn = document.getElementById('saveSectionSubmitBtn');
+          submitBtn.disabled = true;
 
-          if (sourceType === 'upload') {
-            if (App.pendingUploadFile) {
-              try {
-                await StorageDB.saveFile(id, App.pendingUploadFile, App.pendingUploadFile.name);
-                fileName = App.pendingUploadFile.name;
-              } catch (err) {
-                showToast('Gagal menyimpan fail dalam storan pelayar: ' + err.message, 'error');
+          try {
+            if (sourceType === 'cloud') {
+              if (App.pendingCloudPdfFile) {
+                if (!CloudAPI.isConfigured()) {
+                  showToast('Sila sambungkan Sistem Awan Google dahulu untuk muat naik ke Google Drive.', 'warn');
+                  return;
+                }
+                progBox.classList.remove('hidden');
+                progTxt.textContent = `Sedang memuat naik "${App.pendingCloudPdfFile.name}" ke Google Drive...`;
+                const upRes = await CloudAPI.uploadPdfFile(App.pendingCloudPdfFile, code);
+                // Simpan salinan cache pantas untuk pembentangan segera
+                StorageDB.saveFile(`cloud-${upRes.fileId}`, App.pendingCloudPdfFile, upRes.fileName).catch(() => {});
+                // Padam fail Drive lama jika diganti
+                if (existing && existing.sourceType === 'cloud' && existing.driveFileId && existing.driveFileId !== upRes.fileId) {
+                  CloudAPI.call('deleteDriveFile', { fileId: existing.driveFileId }).catch(() => {});
+                }
+                driveFileId = upRes.fileId;
+                gdriveUrl = upRes.gdriveUrl;
+                fileName = upRes.fileName;
+                fileSize = upRes.size || App.pendingCloudPdfFile.size;
+              } else if (App.pendingCloudPdfRemoved || !driveFileId) {
+                showToast('Sila pilih fail PDF untuk dimuat naik ke Google Drive.', 'warn');
                 return;
               }
-            } else if (!fileName) {
-              showToast('Sila pilih fail PDF atau tukar kepada sumber PDF Contoh / Pautan.', 'warn');
-              return;
+            } else if (sourceType === 'upload') {
+              if (App.pendingUploadRemoved) {
+                await StorageDB.deleteFile(id);
+                fileName = '';
+                fileSize = 0;
+              }
+              if (App.pendingUploadFile) {
+                await StorageDB.saveFile(id, App.pendingUploadFile, App.pendingUploadFile.name);
+                fileName = App.pendingUploadFile.name;
+                fileSize = App.pendingUploadFile.size;
+                driveFileId = '';
+              } else if (!fileName || (existing && existing.sourceType !== 'upload')) {
+                showToast('Sila pilih fail PDF lokal atau tukar kepada sumber lain.', 'warn');
+                return;
+              }
+            } else if (sourceType === 'url') {
+              if (!pdfUrl) {
+                showToast('Sila masukkan pautan atau laluan fail PDF.', 'warn');
+                return;
+              }
+              driveFileId = '';
+            } else if (sourceType === 'gdrive') {
+              const extracted = extractGdriveId(gdriveUrl);
+              if (!extracted) {
+                showToast('Pautan Google Drive tidak sah. Sila tampal pautan kongsi fail yang betul.', 'warn');
+                return;
+              }
+              driveFileId = extracted;
+            } else {
+              driveFileId = '';
+              fileName = '';
+              fileSize = 0;
             }
-          } else if (sourceType === 'url' && !pdfUrl) {
-            showToast('Sila masukkan pautan atau laluan fail PDF (cth: pdf/takwim.pdf).', 'warn');
-            return;
-          } else if (sourceType === 'gdrive' && !extractGdriveId(gdriveUrl)) {
-            showToast('Pautan Google Drive tidak sah. Sila tampal pautan kongsi fail yang betul.', 'warn');
-            return;
+
+            const record = {
+              id,
+              code,
+              title,
+              subtitle: document.getElementById('secSubtitle').value.trim(),
+              category: document.getElementById('secCategory').value.trim() || 'Umum',
+              color: document.getElementById('secColor').value,
+              icon: App.editingSectionIcon,
+              visible: document.getElementById('secVisible').checked,
+              sourceType,
+              pdfUrl,
+              gdriveUrl,
+              driveFileId,
+              fileName,
+              fileSize
+            };
+
+            if (isNew) {
+              App.state.sections.push(record);
+            } else {
+              const idx = App.state.sections.findIndex((s) => s.id === id);
+              if (idx !== -1) App.state.sections[idx] = record;
+            }
+
+            progBox.classList.remove('hidden');
+            progTxt.textContent = 'Menyimpan perubahan...';
+            saveState();
+            document.getElementById('sectionModal').classList.add('hidden');
+            this.renderSectionsList();
+            renderLibrary();
+            renderCover();
+            showToast(isNew ? 'Bahagian baharu ditambah.' : 'Bahagian berjaya dikemas kini.', 'success');
+          } catch (err) {
+            showToast('Ralat: ' + (err && err.message ? err.message : String(err)), 'error');
+          } finally {
+            progBox.classList.add('hidden');
+            submitBtn.disabled = false;
           }
-
-          const record = {
-            id,
-            code: document.getElementById('secCode').value.trim() || String(App.state.sections.length + 1).padStart(2, '0'),
-            title,
-            subtitle: document.getElementById('secSubtitle').value.trim(),
-            category: document.getElementById('secCategory').value.trim() || 'Umum',
-            color: document.getElementById('secColor').value,
-            icon: App.editingSectionIcon,
-            visible: document.getElementById('secVisible').checked,
-            sourceType,
-            pdfUrl,
-            gdriveUrl,
-            fileName
-          };
-
-          if (isNew) {
-            App.state.sections.push(record);
-          } else {
-            const idx = App.state.sections.findIndex((s) => s.id === id);
-            if (idx !== -1) App.state.sections[idx] = record;
-          }
-
-          saveState();
-          document.getElementById('sectionModal').classList.add('hidden');
-          this.renderSectionsList();
-          renderLibrary();
-          renderCover();
-          showToast(isNew ? 'Bahagian baharu ditambah.' : 'Bahagian berjaya dikemas kini.', 'success');
         },
         loadCoverForm() {
           const cfg = App.state.config;
@@ -2953,10 +4401,19 @@
         async updateStorageLabel() {
           const summary = await StorageDB.getStorageSummary();
           document.getElementById('storageStatsLabel').textContent =
-            `${summary.count} fail PDF tempatan • Jumlah saiz: ${formatBytes(summary.totalBytes)}`;
+            `${summary.count} fail PDF lokal / cache awan • Jumlah saiz: ${formatBytes(summary.totalBytes)}`;
+        },
+        buildExportPayload() {
+          const clone = JSON.parse(JSON.stringify(App.state));
+          // Sertakan URL Web App Google Script (TIDAK termasuk kata laluan admin)
+          if (CloudAPI.detectMode() === 'webapp' && App.cloud.gasUrl) {
+            clone.cloudGasUrl = App.cloud.gasUrl.trim();
+          }
+          return clone;
         },
         exportJson() {
-          const blob = new Blob([JSON.stringify(App.state, null, 2)], { type: 'application/json' });
+          const payload = this.buildExportPayload();
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -2966,13 +4423,27 @@
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
           showToast('Fail tetapan-buku-2027.json telah dimuat turun.', 'success');
+        },
+        downloadGasCode() {
+          const code = CloudAPI.getGasTemplate();
+          const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Code.gs';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Fail Code.gs berjaya dimuat turun.', 'success');
         }
       };
 
       /* ---------------------------------------------------------
-         11. MUAT AWAL & PEMASANGAN EVENT LISTENER
+         12. MUAT AWAL & PEMASANGAN EVENT LISTENER
          --------------------------------------------------------- */
       async function tryFetchServerConfig() {
+        if (CloudAPI.detectMode() === 'native') return false;
         if (!/^https?:/.test(location.protocol)) return false;
         try {
           const res = await fetch(`./tetapan-buku-2027.json?v=${Date.now()}`, { cache: 'no-store' });
@@ -2991,7 +4462,10 @@
         document.getElementById('coverAdminIcon').innerHTML = ICONS.lock;
         document.getElementById('openBookIcon').innerHTML = ICONS.bookOpen;
         document.getElementById('navHomeIcon').innerHTML = ICONS.home;
+        document.getElementById('libSyncIcon').innerHTML = ICONS.sync;
+        document.getElementById('announceIcon').innerHTML = ICONS.megaphone;
         document.getElementById('adminBannerShield').innerHTML = ICONS.shield;
+        document.getElementById('bannerCloudIcon').innerHTML = ICONS.cloud;
         document.getElementById('searchLibIcon').innerHTML = ICONS.search;
         document.getElementById('viewGridBtn').innerHTML = ICONS.grid;
         document.getElementById('viewListBtn').innerHTML = ICONS.list;
@@ -3017,11 +4491,16 @@
         document.getElementById('passShieldIcon').innerHTML = ICONS.shield;
         document.getElementById('togglePassVisBtn').innerHTML = ICONS.eye;
         document.getElementById('adminHeaderIcon').innerHTML = ICONS.shield;
+        document.getElementById('adminPushIcon').innerHTML = ICONS.cloudUp;
         document.getElementById('adminCloseBtn').innerHTML = ICONS.close;
         document.getElementById('addSecIcon').innerHTML = ICONS.plus;
+        document.getElementById('cloudStatusIconWrap').innerHTML = ICONS.cloud;
+        document.getElementById('cloudPullIcon').innerHTML = ICONS.cloudDown;
+        document.getElementById('cloudPushIcon').innerHTML = ICONS.cloudUp;
         document.getElementById('exportJsonIcon').innerHTML = ICONS.download;
         document.getElementById('importJsonIcon').innerHTML = ICONS.upload;
         document.getElementById('closeSectionModalBtn').innerHTML = ICONS.close;
+        document.getElementById('cloudDropIcon').innerHTML = ICONS.cloudUp;
         document.getElementById('uploadDropIcon').innerHTML = ICONS.upload;
         document.getElementById('confirmIcon').innerHTML = ICONS.alert;
       }
@@ -3032,9 +4511,23 @@
         document.getElementById('libThemeBtn').addEventListener('click', toggleDarkMode);
         document.getElementById('openBookBtn').addEventListener('click', () => switchToLibrary(true));
         document.getElementById('backToCoverBtn').addEventListener('click', switchToCover);
-        document.getElementById('coverAdminBtn').addEventListener('click', () => AdminPanel.openGateOrPanel());
-        document.getElementById('libAdminBtn').addEventListener('click', () => AdminPanel.openGateOrPanel());
-        document.getElementById('bannerOpenAdminBtn').addEventListener('click', () => AdminPanel.openPanel());
+        document.getElementById('coverAdminBtn').addEventListener('click', () => AdminPanel.openGateOrPanel('sections'));
+        document.getElementById('libAdminBtn').addEventListener('click', () => AdminPanel.openGateOrPanel('sections'));
+        document.getElementById('coverCloudBadge').addEventListener('click', () => {
+          if (App.isAdmin) AdminPanel.openPanel('cloud');
+          else if (CloudAPI.isConfigured()) CloudAPI.pullState({ force: true });
+          else AdminPanel.openGateOrPanel('cloud');
+        });
+        document.getElementById('libSyncCloudBtn').addEventListener('click', () => {
+          if (CloudAPI.isConfigured()) {
+            CloudAPI.pullState({ force: true });
+          } else {
+            showToast('Sistem Awan belum disambungkan. Admin boleh menetapkannya di tab Sistem Awan.', 'info');
+            if (App.isAdmin) AdminPanel.openPanel('cloud');
+          }
+        });
+        document.getElementById('bannerCloudTabBtn').addEventListener('click', () => AdminPanel.openPanel('cloud'));
+        document.getElementById('bannerOpenAdminBtn').addEventListener('click', () => AdminPanel.openPanel('sections'));
         document.getElementById('bannerLockAdminBtn').addEventListener('click', () => AdminPanel.lock());
 
         // Library Filter/Sort/Search
@@ -3065,11 +4558,8 @@
         document.getElementById('noteTabSection').addEventListener('click', () => { App.noteTab = 'section'; NotesManager.syncUI(); });
         document.getElementById('noteTextarea').addEventListener('input', (e) => NotesManager.saveInput(e.target.value));
         document.getElementById('copyNoteBtn').addEventListener('click', () => {
-          if (copyTextSafe(NotesManager.compileAll())) {
-            showToast('Semua catatan telah disalin ke clipboard.', 'success');
-          } else {
-            showToast('Gagal menyalin catatan.', 'error');
-          }
+          if (copyTextSafe(NotesManager.compileAll())) showToast('Semua catatan telah disalin ke clipboard.', 'success');
+          else showToast('Gagal menyalin catatan.', 'error');
         });
         document.getElementById('downloadNoteBtn').addEventListener('click', () => {
           const blob = new Blob([NotesManager.compileAll()], { type: 'text/plain;charset=utf-8' });
@@ -3086,6 +4576,12 @@
 
         // PDF Viewer Controls
         document.getElementById('viewerCloseBtn').addEventListener('click', () => PdfViewer.close());
+        document.getElementById('loadPdfJsFromCloudBtn').addEventListener('click', () => {
+          if (App.activeSectionId) PdfViewer.open(App.activeSectionId, { forcePdfJs: true });
+        });
+        document.getElementById('switchToDriveBtn').addEventListener('click', () => {
+          if (App.activeSectionId) PdfViewer.open(App.activeSectionId, { forcePdfJs: false });
+        });
         document.getElementById('prevPageBtn').addEventListener('click', () => PdfViewer.goToPage(PdfViewer.currentPage - 1));
         document.getElementById('nextPageBtn').addEventListener('click', () => PdfViewer.goToPage(PdfViewer.currentPage + 1));
         document.getElementById('floatPrevBtn').addEventListener('click', () => PdfViewer.goToPage(PdfViewer.currentPage - 1));
@@ -3165,9 +4661,7 @@
           }
         }, { passive: true });
         stage.addEventListener('touchmove', (e) => {
-          if (PdfViewer.laserActive && e.touches.length === 1) {
-            moveLaser(e.touches[0].clientX, e.touches[0].clientY);
-          }
+          if (PdfViewer.laserActive && e.touches.length === 1) moveLaser(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
         stage.addEventListener('touchend', (e) => {
           if (PdfViewer.viewMode === 'single' && e.changedTouches.length === 1 && !PdfViewer.laserActive) {
@@ -3180,7 +4674,6 @@
           }
         }, { passive: true });
 
-        // Resize auto-fit
         window.addEventListener('resize', () => {
           if (!PdfViewer.pdfDoc || document.getElementById('viewerView').classList.contains('hidden')) return;
           clearTimeout(PdfViewer.resizeTimer);
@@ -3192,17 +4685,13 @@
           }, 220);
         });
 
-        // Kekunci papan kekunci dalam Pembaca PDF
         window.addEventListener('keydown', (e) => {
           const viewerOpen = !document.getElementById('viewerView').classList.contains('hidden');
           if (!viewerOpen) return;
           const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
           if (e.key === 'Escape') {
-            if (!document.getElementById('notesOverlay').classList.contains('hidden')) {
-              NotesManager.close();
-            } else {
-              PdfViewer.close();
-            }
+            if (!document.getElementById('notesOverlay').classList.contains('hidden')) NotesManager.close();
+            else PdfViewer.close();
             return;
           }
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
@@ -3247,6 +4736,7 @@
         // Admin Panel Events
         document.getElementById('adminCloseBtn').addEventListener('click', () => document.getElementById('adminModal').classList.add('hidden'));
         document.getElementById('adminLockBtn').addEventListener('click', () => AdminPanel.lock());
+        document.getElementById('adminPushNowBtn').addEventListener('click', () => CloudAPI.pushState({ silent: false }));
         document.querySelectorAll('.admin-tab').forEach((btn) => {
           btn.addEventListener('click', () => AdminPanel.switchTab(btn.dataset.adminTab));
         });
@@ -3269,19 +4759,31 @@
             AdminPanel.loadCoverForm();
           });
         });
-        document.getElementById('cfgLogoFileInput').addEventListener('change', (e) => {
+        document.getElementById('cfgLogoFileInput').addEventListener('change', async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
-          if (f.size > 1.5 * 1024 * 1024) {
-            showToast('Imej logo terlalu besar (maksimum 1.5 MB).', 'warn');
+          if (f.size > 3 * 1024 * 1024) {
+            showToast('Imej logo terlalu besar (maksimum 3 MB).', 'warn');
             return;
           }
-          const reader = new FileReader();
-          reader.onload = () => {
-            document.getElementById('cfgLogoUrl').value = reader.result;
-            showToast('Logo dimuatkan. Klik "Simpan Tetapan Kulit".', 'info');
-          };
-          reader.readAsDataURL(f);
+          if (CloudAPI.isConfigured()) {
+            try {
+              showToast('Sedang memuat naik logo ke Google Drive...', 'info');
+              const res = await CloudAPI.uploadLogoFile(f);
+              document.getElementById('cfgLogoUrl').value = res.logoUrl || res.fallbackUrl;
+              showToast('Logo berjaya dimuat naik ke Google Drive! Klik "Simpan Tetapan Kulit".', 'success');
+            } catch (err) {
+              showToast('Gagal muat naik logo ke Drive: ' + err.message, 'error');
+            }
+          } else {
+            const reader = new FileReader();
+            reader.onload = () => {
+              document.getElementById('cfgLogoUrl').value = reader.result;
+              showToast('Logo dimuatkan secara lokal. Klik "Simpan Tetapan Kulit".', 'info');
+            };
+            reader.readAsDataURL(f);
+          }
+          e.target.value = '';
         });
         document.getElementById('cfgClearLogoBtn').addEventListener('click', () => {
           document.getElementById('cfgLogoUrl').value = '';
@@ -3289,8 +4791,8 @@
         });
         document.getElementById('saveCoverCfgBtn').addEventListener('click', () => {
           const cfg = App.state.config;
-          cfg.title = document.getElementById('cfgTitle').value.trim() || 'Buku Digital Pengurusan Takwim dan Organisasi';
-          cfg.schoolName = document.getElementById('cfgSchool').value.trim() || 'Sekolah Rendah Agama Tarbiyyah Islamiyah';
+          cfg.title = document.getElementById('cfgTitle').value.trim() || APP_TITLE_BASE;
+          cfg.schoolName = document.getElementById('cfgSchool').value.trim() || APP_SCHOOL_DEFAULT;
           cfg.year = document.getElementById('cfgYear').value.trim() || '2027';
           cfg.meetingDate = document.getElementById('cfgMeetingDate').value;
           cfg.meetingNote = document.getElementById('cfgMeetingNote').value.trim();
@@ -3303,10 +4805,99 @@
           showToast('Tetapan kulit buku berjaya disimpan.', 'success');
         });
 
+        // Cloud Tab Events
+        document.getElementById('testCloudBtn').addEventListener('click', async () => {
+          const url = document.getElementById('cloudGasUrlInput').value.trim();
+          if (!CloudAPI.isValidUrl(url)) {
+            showToast('Format URL tidak sah. Pastikan URL bermula dengan https://script.google.com/macros/s/... dan berakhir dengan /exec', 'warn');
+            return;
+          }
+          const old = App.cloud.gasUrl;
+          App.cloud.gasUrl = url;
+          const ok = await CloudAPI.testConnection();
+          if (!ok) App.cloud.gasUrl = old;
+        });
+        document.getElementById('saveCloudUrlBtn').addEventListener('click', async () => {
+          const url = document.getElementById('cloudGasUrlInput').value.trim();
+          if (!CloudAPI.isValidUrl(url)) {
+            showToast('Format URL Web App tidak sah (mesti berakhir dengan /exec).', 'warn');
+            return;
+          }
+          App.cloud.gasUrl = url;
+          App.cloud.autoSync = document.getElementById('cloudAutoSyncToggle').checked;
+          saveCloudPrefs();
+          const ok = await CloudAPI.testConnection();
+          if (ok) {
+            showConfirm(
+              'Segerakkan Data Awal?',
+              'Sambungan berjaya! Adakah anda mahu menarik data sedia ada daripada Google Sheet sekarang (atau tekan Batal jika anda ingin menghantar data lokal ke Google Sheet)?',
+              () => CloudAPI.pullState({ force: true }),
+              'Tarik dari Awan',
+              false
+            );
+          }
+        });
+        document.getElementById('cloudAutoSyncToggle').addEventListener('change', (e) => {
+          App.cloud.autoSync = e.target.checked;
+          saveCloudPrefs();
+          showToast(App.cloud.autoSync ? 'Auto-segerak awan diaktifkan.' : 'Auto-segerak awan dimatikan.', 'info');
+        });
+        document.getElementById('cloudPullBtn').addEventListener('click', () => CloudAPI.pullState({ force: true }));
+        document.getElementById('cloudPushBtn').addEventListener('click', () => {
+          showConfirm(
+            'Hantar Data ke Google Sheet?',
+            'Semua tetapan kulit buku dan senarai bahagian di skrin ini akan menggantikan rekod semasa di Google Sheet.',
+            () => CloudAPI.pushState({ silent: false }),
+            'Ya, Hantar',
+            false
+          );
+        });
+        document.getElementById('cloudDisconnectBtn').addEventListener('click', () => {
+          showConfirm('Putuskan Sambungan Awan?', 'Aplikasi akan kembali ke Mod Lokal pada peranti ini (data di Google Sheet & Drive tidak dipadam).', () => {
+            App.cloud.gasUrl = '';
+            App.cloud.connected = false;
+            App.cloud.lastError = '';
+            saveCloudPrefs();
+            document.getElementById('cloudGasUrlInput').value = '';
+            CloudAPI.updateCloudUI();
+            showToast('Sambungan awan diputuskan.', 'info');
+          }, 'Ya, Putuskan');
+        });
+        document.getElementById('changeCloudPassBtn').addEventListener('click', async () => {
+          const p1 = document.getElementById('newCloudPassInput').value.trim();
+          const p2 = document.getElementById('confirmCloudPassInput').value.trim();
+          if (p1.length < 4) {
+            showToast('Kata laluan mestilah sekurang-kurangnya 4 aksara.', 'warn');
+            return;
+          }
+          if (p1 !== p2) {
+            showToast('Pengesahan kata laluan tidak sepadan.', 'warn');
+            return;
+          }
+          try {
+            const res = await CloudAPI.call('changePasscode', { newPasscode: p1 });
+            if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal mengemas kini kata laluan.');
+            App.adminPasscode = p1;
+            document.getElementById('newCloudPassInput').value = '';
+            document.getElementById('confirmCloudPassInput').value = '';
+            showToast('Kata laluan Admin di Google Script berjaya dikemas kini!', 'success');
+          } catch (err) {
+            showToast('Ralat: ' + err.message, 'error');
+          }
+        });
+        document.getElementById('copyGasCodeBtn').addEventListener('click', () => {
+          if (copyTextSafe(CloudAPI.getGasTemplate())) {
+            showToast('Kod backend Code.gs telah disalin! Tampal di Google Apps Script.', 'success');
+          } else {
+            showToast('Gagal menyalin kod. Cuba guna butang Muat Turun (.gs).', 'error');
+          }
+        });
+        document.getElementById('downloadGasCodeBtn').addEventListener('click', () => AdminPanel.downloadGasCode());
+
         // Backup & GitHub Tab
         document.getElementById('exportJsonBtn').addEventListener('click', () => AdminPanel.exportJson());
         document.getElementById('copyJsonBtn').addEventListener('click', () => {
-          if (copyTextSafe(JSON.stringify(App.state, null, 2))) {
+          if (copyTextSafe(JSON.stringify(AdminPanel.buildExportPayload(), null, 2))) {
             showToast('Kod JSON berjaya disalin ke clipboard.', 'success');
           } else {
             showToast('Gagal menyalin JSON.', 'error');
@@ -3322,12 +4913,17 @@
               if (!parsed.config || !Array.isArray(parsed.sections)) {
                 throw new Error('Format JSON tidak sah.');
               }
-              App.state = parsed;
+              if (parsed.cloudGasUrl && CloudAPI.isValidUrl(parsed.cloudGasUrl)) {
+                App.cloud.gasUrl = parsed.cloudGasUrl;
+                saveCloudPrefs();
+              }
+              App.state = normalizeState(parsed);
               saveState();
               applyThemes();
               renderCover();
               renderLibrary();
               AdminPanel.renderSectionsList();
+              CloudAPI.updateCloudUI();
               showToast('Tetapan JSON berjaya diimport.', 'success');
             } catch (err) {
               showToast('Ralat import JSON: ' + err.message, 'error');
@@ -3342,16 +4938,21 @@
             showToast('Fail tetapan-buku-2027.json tidak ditemui pada pelayan.', 'warn');
             return;
           }
-          App.state = serverCfg;
-          saveState();
+          if (serverCfg.cloudGasUrl && CloudAPI.isValidUrl(serverCfg.cloudGasUrl)) {
+            App.cloud.gasUrl = serverCfg.cloudGasUrl;
+            saveCloudPrefs();
+          }
+          App.state = normalizeState(serverCfg);
+          StorageDB.writeJSON(STORAGE_KEY, App.state);
           applyThemes();
           renderCover();
           renderLibrary();
           AdminPanel.renderSectionsList();
+          CloudAPI.updateCloudUI();
           showToast('Tetapan rasmi dari pelayan berjaya dimuatkan!', 'success');
         });
         document.getElementById('clearLocalPdfsBtn').addEventListener('click', () => {
-          showConfirm('Kosongkan Semua PDF Lokal?', 'Fail PDF yang dimuat naik ke pelayar ini (IndexedDB) akan dipadam untuk menjimatkan storan.', async () => {
+          showConfirm('Kosongkan Cache Lokal?', 'Fail PDF lokal & cache PDF Google Drive di pelayar ini (IndexedDB) akan dikosongkan. Fail asal di Google Drive TIDAK dipadam.', async () => {
             await StorageDB.clearAllFiles();
             App.state.sections.forEach((s) => {
               if (s.sourceType === 'upload') {
@@ -3359,18 +4960,24 @@
                 s.sourceType = 'demo';
               }
             });
-            saveState();
+            saveState({ skipCloudPush: true });
             AdminPanel.updateStorageLabel();
             AdminPanel.renderSectionsList();
             renderLibrary();
-            showToast('Semua PDF lokal telah dikosongkan.', 'info');
+            showToast('Semua cache PDF lokal telah dikosongkan.', 'info');
           }, 'Ya, Kosongkan');
         });
         document.getElementById('resetAllDefaultBtn').addEventListener('click', () => {
-          showConfirm('Reset Semua ke Asal?', 'Semua bahagian, tajuk, kulit buku dan PDF lokal akan dikembalikan kepada tetapan awal SRATI 2027.', async () => {
+          showConfirm('Reset Semua ke Asal?', 'Semua bahagian, tajuk dan kulit buku akan dikembalikan kepada tetapan awal Buku Digital Pengurusan Takwim & Organisasi 2027.', async () => {
             await StorageDB.clearAllFiles().catch(() => {});
             App.state = createDefaultState();
-            saveState();
+            StorageDB.writeJSON(STORAGE_KEY, App.state);
+            if (CloudAPI.isConfigured() && App.isAdmin) {
+              try {
+                await CloudAPI.call('resetDefaults', {});
+                await CloudAPI.pullState({ force: true, silent: true });
+              } catch (e) {}
+            }
             applyThemes();
             renderCover();
             renderLibrary();
@@ -3386,6 +4993,33 @@
         document.querySelectorAll('.src-type-btn').forEach((btn) => {
           btn.addEventListener('click', () => AdminPanel.setSrcType(btn.dataset.srcType));
         });
+
+        // Muat naik PDF ke Awan (Google Drive)
+        document.getElementById('secCloudPdfInput').addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) {
+            showToast('Sila pilih fail berformat PDF sahaja.', 'warn');
+            return;
+          }
+          if (f.size > 13 * 1024 * 1024) {
+            showToast('Saiz melebihi 13 MB. Mampatkan PDF atau muat naik ke Drive manual & tampal di "Pautan Drive".', 'warn');
+            e.target.value = '';
+            return;
+          }
+          App.pendingCloudPdfFile = f;
+          App.pendingCloudPdfRemoved = false;
+          document.getElementById('secCloudUploadedName').textContent = `Sedia muat naik: ${f.name} (${formatBytes(f.size)})`;
+          document.getElementById('secCloudUploadedInfo').classList.remove('hidden');
+        });
+        document.getElementById('removeCloudPdfBtn').addEventListener('click', () => {
+          App.pendingCloudPdfFile = null;
+          App.pendingCloudPdfRemoved = true;
+          document.getElementById('secCloudPdfInput').value = '';
+          document.getElementById('secCloudUploadedInfo').classList.add('hidden');
+        });
+
+        // Muat naik PDF Lokal (IndexedDB)
         document.getElementById('secPdfFileInput').addEventListener('change', (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
@@ -3394,7 +5028,7 @@
             return;
           }
           if (f.size > 40 * 1024 * 1024) {
-            showToast('Fail besar (>40MB)! Disyorkan mampatkan PDF atau guna pautan GitHub/Google Drive.', 'warn');
+            showToast('Fail besar (>40MB)! Disyorkan mampatkan PDF atau guna pautan Google Drive.', 'warn');
           }
           App.pendingUploadFile = f;
           App.pendingUploadRemoved = false;
@@ -3421,32 +5055,44 @@
       async function init() {
         injectStaticIcons();
         App.darkMode = StorageDB.readJSON(THEME_KEY, false);
+        loadCloudPrefs();
         NotesManager.load();
 
-        // Cuba muatkan konfigurasi tersimpan; jika tiada, cuba fail JSON pelayan (GitHub Pages)
+        // 1. Paparkan data tempatan dahulu supaya aplikasi terbuka serta-merta
         const localState = StorageDB.readJSON(STORAGE_KEY, null);
         const serverState = await tryFetchServerConfig();
 
-        if (serverState && (!localState || (serverState.updatedAt && (!localState.updatedAt || serverState.updatedAt > localState.updatedAt)))) {
-          App.state = serverState;
-        } else if (localState && localState.config && Array.isArray(localState.sections)) {
-          App.state = localState;
-        } else {
-          App.state = createDefaultState();
+        if (serverState && serverState.cloudGasUrl && !App.cloud.gasUrl) {
+          App.cloud.gasUrl = serverCfgUrlSafe(serverState.cloudGasUrl);
+          saveCloudPrefs();
         }
 
-        // Kemas kini motto lama kepada yang baharu bagi storan tempatan sedia ada
-        if ((!App.state.version || App.state.version < 2) && App.state.config) {
-          if (App.state.config.subtitle === '“Tarbiyyah Insan, Teras Kecemerlangan Ummah”') {
-            App.state.config.subtitle = '“Berilmu, Beramal, Berjihad”';
+        if (serverState && (!localState || (serverState.updatedAt && (!localState.updatedAt || new Date(serverState.updatedAt) > new Date(localState.updatedAt))))) {
+          App.state = normalizeState(serverState);
+          StorageDB.writeJSON(STORAGE_KEY, App.state);
+        } else if (localState) {
+          App.state = normalizeState(localState);
+          // Kemas kini tajuk asal versi lama ("dan") kepada format rasmi ("&") jika belum diubah suai
+          if (App.state.config.title === 'Buku Digital Pengurusan Takwim dan Organisasi') {
+            App.state.config.title = APP_TITLE_BASE;
           }
-          App.state.config.meetingNote = '';
-          App.state.version = 2;
+        } else {
+          App.state = createDefaultState();
+          StorageDB.writeJSON(STORAGE_KEY, App.state);
         }
 
         applyThemes();
         renderCover();
         bindEvents();
+
+        // 2. Segerak automatik di latar belakang jika Sistem Awan Google aktif
+        if (CloudAPI.isConfigured()) {
+          CloudAPI.pullState({ silent: true, onlyIfNewer: true });
+        }
+      }
+
+      function serverCfgUrlSafe(u) {
+        return CloudAPI.isValidUrl(u) ? u.trim() : '';
       }
 
       if (document.readyState === 'loading') {
