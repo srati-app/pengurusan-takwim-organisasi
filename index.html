@@ -745,6 +745,11 @@
           Kata laluan tidak tepat. Sila cuba lagi.
         </p>
 
+        <!-- Butang pemulihan lokal jika URL Web App lama/salah menolak log masuk -->
+        <button id="passRecoveryBtn" type="button" class="hidden w-full py-2 px-3 rounded-xl border border-amber-400/60 bg-amber-50 dark:bg-amber-900/30 text-amber-900 dark:text-amber-100 text-xs font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+          Masuk Mod Pemulihan Lokal (Betulkan URL Awan)
+        </button>
+
         <!-- Pad Kekunci Numerik untuk kemudahan telefon -->
         <div class="grid grid-cols-3 gap-2">
           <button type="button" data-pin="1" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">1</button>
@@ -1949,7 +1954,16 @@ function setPublicView_(file) {
 }
 
 function getAdminPass_() {
-  return PropertiesService.getScriptProperties().getProperty(PROP_ADMIN_PASS) || DEFAULT_ADMIN_PASS;
+  var stored = PropertiesService.getScriptProperties().getProperty(PROP_ADMIN_PASS);
+  return String(stored || DEFAULT_ADMIN_PASS).trim();
+}
+
+// Jalankan secara manual dari editor Google Apps Script jika terlupa kata laluan awan
+function resetKataLaluanAsal() {
+  PropertiesService.getScriptProperties().setProperty(PROP_ADMIN_PASS, DEFAULT_ADMIN_PASS);
+  logActivity_('RESET_KATA_LALUAN', 'Kata laluan admin dikembalikan kepada asal.');
+  Logger.log('Kata laluan admin telah ditetapkan semula kepada: ' + DEFAULT_ADMIN_PASS);
+  return { ok: true, passcode: DEFAULT_ADMIN_PASS };
 }
 
 function assertAdmin_(payload) {
@@ -4353,6 +4367,8 @@ function buildDefaultState_() {
             this._pendingTab = targetTab;
             document.getElementById('adminPasswordInput').value = '';
             document.getElementById('passErrorMsg').classList.add('hidden');
+            const recBtn = document.getElementById('passRecoveryBtn');
+            if (recBtn) recBtn.classList.add('hidden');
             document.getElementById('passModalHint').textContent = CloudAPI.isConfigured()
               ? 'Kata laluan akan disahkan dengan pelayan Google Apps Script'
               : 'Masukkan kata laluan admin untuk mengurus dokumen';
@@ -4362,20 +4378,53 @@ function buildDefaultState_() {
         },
         async verifyPassword(input) {
           const btn = document.getElementById('passSubmitBtn');
+          const errEl = document.getElementById('passErrorMsg');
+          const recBtn = document.getElementById('passRecoveryBtn');
           btn.disabled = true;
           btn.textContent = 'Mengesahkan...';
+          errEl.classList.add('hidden');
+          if (recBtn) recBtn.classList.add('hidden');
 
           try {
             let valid = false;
+            let errorMessage = 'Kata laluan tidak tepat. Sila cuba lagi.';
+            let showRecovery = false;
+            let openCloudFallback = false;
+
             if (CloudAPI.isConfigured()) {
               try {
                 const res = await CloudAPI.call('verifyAdmin', { passcode: input }, { method: 'POST', timeoutMs: 15000 });
-                valid = !!(res && res.ok && res.valid);
-                if (valid) App.cloud.connected = true;
+                if (res && res.ok && res.valid) {
+                  valid = true;
+                  App.cloud.connected = true;
+                } else if (res && res.valid === false) {
+                  // Pelayan verifyAdmin aktif tetapi kata laluan di Script Properties berbeza
+                  errorMessage = 'Kata laluan ditolak oleh pelayan Google Apps Script. Pastikan URL /exec merujuk projek betul, atau jalankan resetKataLaluanAsal di editor Apps Script.';
+                  showRecovery = (CloudAPI.detectMode() === 'webapp');
+                } else {
+                  // Ralat pelayan / Code.gs versi lama (bukan sebab kata laluan salah)
+                  const srvErr = (res && res.error) ? res.error : 'Jawapan pelayan verifyAdmin tidak sah.';
+                  App.cloud.connected = false;
+                  App.cloud.lastError = srvErr;
+                  if (input === DEFAULT_ADMIN_PASSCODE) {
+                    valid = true;
+                    openCloudFallback = true;
+                    showToast('Ralat pelayan awan (' + srvErr + '). Masuk mod lokal untuk semakan URL/Code.gs.', 'warn');
+                  } else {
+                    errorMessage = 'Ralat pelayan awan (bukan ralat kata laluan): ' + srvErr;
+                    showRecovery = (CloudAPI.detectMode() === 'webapp');
+                  }
+                }
               } catch (netErr) {
-                valid = (input === DEFAULT_ADMIN_PASSCODE);
-                if (valid) {
-                  showToast('Mod luar talian: log masuk menggunakan akses lokal.', 'warn');
+                App.cloud.connected = false;
+                App.cloud.lastError = netErr.message;
+                if (input === DEFAULT_ADMIN_PASSCODE) {
+                  valid = true;
+                  openCloudFallback = true;
+                  showToast('Mod luar talian: log masuk menggunakan akses lokal sementara.', 'warn');
+                } else {
+                  errorMessage = 'Gagal menghubungi pelayan awan: ' + netErr.message;
+                  showRecovery = (CloudAPI.detectMode() === 'webapp');
                 }
               }
             } else {
@@ -4386,12 +4435,14 @@ function buildDefaultState_() {
               App.isAdmin = true;
               App.adminPasscode = input;
               document.getElementById('passwordModal').classList.add('hidden');
-              showToast('Akses Pentadbir dibuka.', 'success');
+              if (!openCloudFallback) showToast('Akses Pentadbir dibuka.', 'success');
               if (App.currentView === 'library') renderLibrary();
-              this.openPanel(this._pendingTab || 'sections');
+              this.openPanel(openCloudFallback ? 'cloud' : (this._pendingTab || 'sections'));
             } else {
               const card = document.getElementById('passwordCard');
-              document.getElementById('passErrorMsg').classList.remove('hidden');
+              errEl.textContent = errorMessage;
+              errEl.classList.remove('hidden');
+              if (recBtn) recBtn.classList.toggle('hidden', !showRecovery);
               card.classList.remove('animate-shake');
               void card.offsetWidth;
               card.classList.add('animate-shake');
@@ -5146,6 +5197,14 @@ function buildDefaultState_() {
         document.getElementById('passwordForm').addEventListener('submit', (e) => {
           e.preventDefault();
           AdminPanel.verifyPassword(document.getElementById('adminPasswordInput').value.trim());
+        });
+        document.getElementById('passRecoveryBtn').addEventListener('click', () => {
+          App.isAdmin = true;
+          App.adminPasscode = ''; // Kekal selamat: tiada kebenaran tulis ke Google Sheet tanpa kata laluan awan sebenar
+          document.getElementById('passwordModal').classList.add('hidden');
+          showToast('Mod Pemulihan Lokal dibuka. Sila semak atau putuskan URL Web App di tab Sistem Awan.', 'warn');
+          if (App.currentView === 'library') renderLibrary();
+          AdminPanel.openPanel('cloud');
         });
 
         // Admin Panel Events
