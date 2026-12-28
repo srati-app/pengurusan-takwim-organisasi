@@ -695,7 +695,7 @@
 
 
   <!-- =========================================================
-       MODAL KATA LALUAN ADMIN (ASAL: 24524)
+       MODAL KATA LALUAN ADMIN
        ========================================================= -->
   <div id="passwordModal" class="hidden fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="passwordCard" class="w-full max-w-sm rounded-2xl shadow-2xl border overflow-hidden animate-in" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
@@ -1022,7 +1022,7 @@
           <!-- Tukar Kata Laluan Admin Awan -->
           <div id="cloudPassSection" class="hidden rounded-2xl p-4 sm:p-5 border space-y-3" style="background-color: var(--paper-card); border-color: var(--paper-border);">
             <h4 class="font-bold text-sm">Keselamatan: Tukar Kata Laluan Admin di Google Script</h4>
-            <p class="text-xs opacity-75">Disimpan selamat dalam <code class="font-mono">PropertiesService</code> pelayan Google (tidak terdedah dalam HTML). Kata laluan asal: <code class="font-mono font-bold">24524</code>.</p>
+            <p class="text-xs opacity-75">Disimpan selamat dalam <code class="font-mono">PropertiesService</code> pelayan Google (tidak terdedah dalam HTML).</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <input id="oldCloudPassInput" type="password" inputmode="numeric" placeholder="Kata laluan semasa" class="px-3 py-2 rounded-xl border text-base sm:text-xs" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
               <input id="newCloudPassInput" type="password" inputmode="numeric" placeholder="Kata laluan baharu" class="px-3 py-2 rounded-xl border text-base sm:text-xs" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
@@ -3769,7 +3769,7 @@
           document.getElementById('passErrorMsg').classList.add('hidden');
           document.getElementById('passRecoveryWrap').classList.add('hidden');
           document.getElementById('passSubtitle').textContent = CloudAPI.isConfigured()
-            ? 'Sahkan kata laluan pentadbir pada pelayan Awan Google (asal: 24524)'
+            ? 'Sahkan kata laluan pentadbir pada pelayan Awan Google'
             : 'Masukkan kata laluan admin untuk mengurus dokumen';
           document.getElementById('passwordModal').classList.remove('hidden');
           setTimeout(() => document.getElementById('adminPasswordInput').focus(), 80);
@@ -3887,7 +3887,7 @@
               this.open('sections');
               showToast('Mod Pentadbir dibuka (Mod Lokal).', 'success');
             } else {
-              errEl.textContent = 'Kata laluan tidak tepat. Kata laluan asal ialah 24524.';
+              errEl.textContent = 'Kata laluan tidak tepat. Sila cuba lagi.';
               errEl.classList.remove('hidden');
               const card = document.getElementById('passwordCard');
               card.classList.remove('animate-shake');
