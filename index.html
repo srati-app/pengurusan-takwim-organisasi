@@ -1,0 +1,3460 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Buku Digital Pengurusan Takwim &amp; Organisasi 2027 — SRATI</title>
+
+  <!-- Google Fonts: Playfair Display (Kulit Eksekutif) & Inter (Antaramuka Jelas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- PDF.js CDN (3.11.174 UMD build untuk paparan tajam, zoom & carian kata kunci) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+
+  <style>
+    /* Pemboleh ubah warna dinamik (boleh ditukar oleh Admin di Tab Kulit & Identiti) */
+    :root {
+      --brand-deep: #0b3b2c;
+      --brand-darker: #052118;
+      --brand-mid: #125641;
+      --brand-accent: #d4af37;
+      --brand-accent-soft: #f0d77b;
+      --brand-accent-dark: #9e7b18;
+      --paper-bg: #f8f4eb;
+      --paper-card: #fffdf8;
+      --paper-border: #e5dac2;
+      --ink: #1e293b;
+      --ink-muted: #64748b;
+    }
+
+    html.theme-navy {
+      --brand-deep: #0f2544;
+      --brand-darker: #071427;
+      --brand-mid: #1a3b6b;
+      --brand-accent: #d4af37;
+      --brand-accent-soft: #f2da83;
+      --brand-accent-dark: #9e7b18;
+    }
+
+    html.theme-burgundy {
+      --brand-deep: #4a1521;
+      --brand-darker: #2b0b13;
+      --brand-mid: #6b2131;
+      --brand-accent: #d9b45b;
+      --brand-accent-soft: #f3dc97;
+      --brand-accent-dark: #9c7926;
+    }
+
+    html.dark {
+      --paper-bg: #0c1412;
+      --paper-card: #12201c;
+      --paper-border: #233831;
+      --ink: #f1f5f9;
+      --ink-muted: #94a3b8;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--paper-bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tekstur kulit buku diari eksklusif & corak geometri Islamik halus */
+    .diary-cover-surface {
+      background-color: var(--brand-deep);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(0, 0, 0, 0.35) 0%, transparent 55%),
+        url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.09' stroke-width='0.9'%3E%3Cpath d='M40 0L80 40L40 80L0 40Z'/%3E%3Cpath d='M40 12L68 40L40 68L12 40Z'/%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: auto, auto, 80px 80px;
+    }
+
+    .diary-backdrop {
+      background:
+        radial-gradient(circle at top center, rgba(212, 175, 55, 0.12), transparent 55%),
+        linear-gradient(155deg, var(--brand-darker) 0%, #091310 55%, var(--brand-deep) 100%);
+    }
+
+    /* Efek tulang buku (spine) & lapisan halaman di sebelah kanan */
+    .book-mockup {
+      box-shadow:
+        0 30px 70px -15px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(212, 175, 55, 0.25),
+        inset 14px 0 28px -10px rgba(0, 0, 0, 0.55);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      transform-origin: left center;
+      perspective: 1600px;
+    }
+
+    .book-mockup.opening {
+      transform: perspective(1600px) rotateY(-22deg) scale(1.06);
+      opacity: 0;
+    }
+
+    .book-spine-groove {
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.45) 0%,
+        rgba(255, 255, 255, 0.08) 18%,
+        rgba(0, 0, 0, 0.4) 45%,
+        rgba(255, 255, 255, 0.05) 68%,
+        transparent 100%
+      );
+    }
+
+    .page-edges {
+      background: repeating-linear-gradient(
+        90deg,
+        #e8dfc8 0px,
+        #f7f2e4 2px,
+        #d8ccb0 3px
+      );
+      box-shadow: inset -2px 0 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Kesan cetakan emas berkilat (gold foil text) */
+    .gold-foil {
+      background: linear-gradient(135deg, #c99d25 0%, #f8e59d 35%, #d4af37 55%, #f5dc82 80%, #a98118 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #d4af37 0%, #efd26c 45%, #b8911f 100%);
+      color: #1f1704;
+      box-shadow:
+        0 10px 25px -5px rgba(212, 175, 55, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+    .gold-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .gold-btn:active {
+      transform: translateY(1px);
+    }
+
+    .ribbon-bookmark {
+      background: linear-gradient(180deg, #9f1d2f 0%, #c82a3f 65%, #7c1422 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Latar kertas lembut di paparan Isi Kandungan */
+    .paper-surface {
+      background-color: var(--paper-bg);
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.06' stroke-width='0.7'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .chapter-card {
+      background-color: var(--paper-card);
+      border: 1px solid var(--paper-border);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+    }
+    .chapter-card:hover {
+      border-color: var(--brand-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px -12px rgba(11, 59, 44, 0.22);
+    }
+    .dark .chapter-card:hover {
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Animasi masuk halaman & goyang ralat kata laluan */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.38s ease;
+    }
+
+    /* Drag & drop visual di Panel Admin */
+    .drag-over {
+      border-color: var(--brand-accent) !important;
+      background-color: rgba(212, 175, 55, 0.14) !important;
+    }
+    .dragging {
+      opacity: 0.45;
+    }
+
+    /* Lapisan sorotan carian kata kunci pada PDF */
+    .pdf-page-shell {
+      position: relative;
+      background: #ffffff;
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .pdf-highlight-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .pdf-hit {
+      position: absolute;
+      background: rgba(250, 204, 21, 0.46);
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(202, 138, 4, 0.35);
+    }
+    .pdf-hit-active {
+      background: rgba(249, 115, 22, 0.65);
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.95), 0 0 12px rgba(249, 115, 22, 0.65);
+      z-index: 2;
+    }
+
+    /* Penunjuk Laser Pembentangan */
+    #laserDot {
+      position: fixed;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #ffffff 0%, #ff3b30 42%, rgba(255, 59, 48, 0.15) 75%, transparent 100%);
+      box-shadow: 0 0 18px 5px rgba(255, 45, 32, 0.72);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+    body.laser-mode #pdfStage {
+      cursor: none;
+    }
+
+    /* Bar tatal kemas */
+    .nice-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .nice-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Titik Laser untuk Mod Pembentangan -->
+  <div id="laserDot"></div>
+
+  <!-- Bekas Notifikasi Toast -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- =========================================================
+       PAPARAN 1: KULIT BUKU DIARI PENGURUSAN 2027 (COVER VIEW)
+       ========================================================= -->
+  <section id="coverView" class="diary-backdrop min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 md:p-10 relative overflow-hidden">
+    <!-- Corak hiasan latar halus -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full opacity-15 blur-3xl" style="background: var(--brand-accent);"></div>
+    <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full opacity-15 blur-3xl" style="background: var(--brand-accent);"></div>
+
+    <!-- Bar tindakan atas yang ringan pada skrin kulit -->
+    <div class="w-full max-w-5xl flex items-center justify-between mb-4 sm:mb-6 relative z-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-amber-300/25 text-amber-100 text-xs font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Edisi Digital Rasmi</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="coverThemeBtn" type="button" title="Tukar Mod Terang/Gelap" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 transition">
+          <span id="coverThemeIcon"></span>
+        </button>
+        <button id="coverAdminBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-amber-300/30 text-amber-100 text-xs sm:text-sm font-medium transition backdrop-blur-md">
+          <span id="coverAdminIcon"></span>
+          <span>Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mockup Kulit Buku Diari Hardcover -->
+    <div id="bookMockup" class="book-mockup relative w-full max-w-[440px] sm:max-w-[500px] md:max-w-[540px] rounded-l-lg rounded-r-2xl flex overflow-hidden">
+      <!-- Riben Penanda Muka Surat Emas/Merah -->
+      <div class="ribbon-bookmark absolute top-0 right-10 sm:right-14 w-6 sm:w-7 h-16 sm:h-20 z-20"></div>
+
+      <!-- Permukaan Kulit Utama -->
+      <div class="diary-cover-surface relative flex-1 px-6 py-8 sm:px-10 sm:py-11 flex flex-col items-center text-center border-2 border-amber-400/25 rounded-l-lg rounded-r-xl overflow-hidden">
+        <!-- Lekukan Tulang Buku (Spine) -->
+        <div class="book-spine-groove absolute inset-y-0 left-0 w-9 sm:w-12 pointer-events-none"></div>
+        <!-- Jalur jahitan hiasan kulit buku -->
+        <div class="absolute inset-y-4 left-7 sm:left-9 w-px border-l border-dashed border-amber-300/35 pointer-events-none"></div>
+
+        <!-- Bingkai emas bergaris dua di dalam kulit -->
+        <div class="relative z-10 w-full border border-amber-300/45 rounded-xl p-5 sm:p-7 bg-black/10 backdrop-blur-[1px]">
+          <!-- Penjuru hiasan SVG emas -->
+          <svg class="absolute top-1.5 left-1.5 w-6 h-6 text-amber-300/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12V4a2 2 0 0 1 2-2h8" /><path d="M6 10V6h4" />
+          </svg>
+          <svg class="absolute top-1.5 right-1.5 w-6 h-6 text-amber-300/70 rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12V4a2 2 0 0 1 2-2h8" /><path d="M6 10V6h4" />
+          </svg>
+          <svg class="absolute bottom-1.5 left-1.5 w-6 h-6 text-amber-300/70 -rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12V4a2 2 0 0 1 2-2h8" /><path d="M6 10V6h4" />
+          </svg>
+          <svg class="absolute bottom-1.5 right-1.5 w-6 h-6 text-amber-300/70 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12V4a2 2 0 0 1 2-2h8" /><path d="M6 10V6h4" />
+          </svg>
+
+          <!-- Lencana / Logo Sekolah -->
+          <div class="flex justify-center mb-4">
+            <div id="coverLogoWrap" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-amber-300/60 bg-black/25 p-1.5 flex items-center justify-center shadow-lg">
+              <!-- Diisi melalui JS (SVG Rasmi atau Logo Muat Naik) -->
+            </div>
+          </div>
+
+          <!-- Tajuk Utama (Gold Foil) -->
+          <h1 id="coverTitle" class="font-serif text-2xl sm:text-3xl md:text-[32px] font-bold leading-tight gold-foil mb-3">
+            Buku Digital Pengurusan Takwim dan Organisasi
+          </h1>
+
+          <!-- Lencana Tahun 2027 -->
+          <div class="flex items-center justify-center gap-3 my-3.5">
+            <span class="h-px w-10 sm:w-14 bg-gradient-to-r from-transparent to-amber-300/70"></span>
+            <span id="coverYear" class="font-serif text-3xl sm:text-4xl font-extrabold tracking-widest gold-foil">2027</span>
+            <span class="h-px w-10 sm:w-14 bg-gradient-to-l from-transparent to-amber-300/70"></span>
+          </div>
+
+          <!-- Nama Sekolah -->
+          <h2 id="coverSchool" class="text-sm sm:text-base font-bold text-amber-50 tracking-wide uppercase mb-1.5">
+            Sekolah Rendah Agama Tarbiyyah Islamiyah
+          </h2>
+          <p id="coverSubtitle" class="text-xs sm:text-sm text-amber-100/80 italic mb-7">
+            “Berilmu, Beramal, Berjihad”
+          </p>
+
+          <!-- Butang Utama BUKA -->
+          <div class="flex flex-col items-center gap-3">
+            <button id="openBookBtn" type="button" class="gold-btn w-full sm:w-auto min-w-[210px] px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base tracking-wide inline-flex items-center justify-center gap-2.5 transition cursor-pointer">
+              <span id="openBookIcon"></span>
+              <span>Buka Buku Digital</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ketebalan helaian kertas di sisi kanan -->
+      <div class="page-edges w-3 sm:w-4 shrink-0 rounded-r-xl"></div>
+    </div>
+
+    <!-- Nota bawah kecil -->
+    <p id="coverFooterText" class="mt-6 text-center text-xs text-amber-100/60 max-w-md relative z-10">
+      Boleh diakses melalui telefon pintar, tablet, dan komputer. Menyokong paparan PDF tajam, zoom serta carian kata kunci.
+    </p>
+  </section>
+
+
+  <!-- =========================================================
+       PAPARAN 2: ISI KANDUNGAN & NAVIGASI BAHAGIAN (LIBRARY VIEW)
+       ========================================================= -->
+  <section id="libraryView" class="hidden paper-surface min-h-screen w-full flex flex-col">
+    <!-- Bar Atas Eksekutif Sticky -->
+    <header class="sticky top-0 z-40 text-white shadow-lg border-b border-amber-400/30" style="background: linear-gradient(120deg, var(--brand-darker) 0%, var(--brand-deep) 60%, var(--brand-mid) 100%);">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <!-- Kiri: Kembali ke Kulit + Tajuk Ringkas -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="backToCoverBtn" type="button" title="Kembali ke Kulit Buku" class="shrink-0 p-2 sm:px-3 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 inline-flex items-center gap-1.5 text-xs font-semibold transition">
+            <span id="navHomeIcon"></span>
+            <span class="hidden sm:inline">Kulit</span>
+          </button>
+          <div class="min-w-0">
+            <h1 id="headerTitle" class="font-serif text-xs sm:text-[15px] md:text-lg font-bold text-amber-50 leading-snug sm:leading-tight line-clamp-2 sm:block sm:truncate">
+              Buku Digital Pengurusan Takwim dan Organisasi 2027
+            </h1>
+            <p id="headerSchool" class="text-[11px] sm:text-xs text-amber-200/80 truncate">
+              Sekolah Rendah Agama Tarbiyyah Islamiyah
+            </p>
+          </div>
+        </div>
+
+        <!-- Kanan: Butang Utiliti -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="libThemeBtn" type="button" title="Tukar Mod Terang/Gelap" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 transition">
+            <span id="libThemeIcon"></span>
+          </button>
+          <button id="libAdminBtn" type="button" class="p-2 sm:px-3.5 sm:py-2 rounded-xl border font-semibold text-xs inline-flex items-center gap-1.5 transition" style="background: rgba(212,175,55,0.18); border-color: rgba(212,175,55,0.55); color: #fef3c7;">
+            <span id="libAdminIcon"></span>
+            <span class="hidden sm:inline" id="libAdminLabel">Admin</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Kandungan Utama -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+      <!-- Notis Bar Admin Aktif (hanya muncul bila Admin log masuk) -->
+      <div id="adminActiveBanner" class="hidden mb-5 rounded-xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm" style="background: rgba(212, 175, 55, 0.14); border-color: rgba(212, 175, 55, 0.5);">
+        <div class="flex items-center gap-2 font-semibold text-amber-900 dark:text-amber-200">
+          <span id="adminBannerShield"></span>
+          <span>Mod Pentadbir Aktif — Anda boleh mengurus bahagian, susunan dan fail PDF.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="bannerOpenAdminBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition">
+            Panel Admin
+          </button>
+          <button id="bannerLockAdminBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-semibold text-xs transition">
+            Kunci Semula
+          </button>
+        </div>
+      </div>
+
+      <!-- Bar Carian Tajuk, Tapisan Kategori & Susunan Paparan -->
+      <div class="flex flex-col md:flex-row gap-3 mb-4">
+        <div class="relative flex-1">
+          <span id="searchLibIcon" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></span>
+          <input id="libSearchInput" type="search" placeholder="Cari tajuk bahagian, kategori, atau kata kunci penerangan..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70 transition" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);" />
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="libSortSelect" class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400/70" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
+            <option value="custom">Susunan Rasmi Admin</option>
+            <option value="az">Tajuk (A → Z)</option>
+            <option value="za">Tajuk (Z → A)</option>
+          </select>
+          <div class="inline-flex rounded-xl border p-0.5" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+            <button id="viewGridBtn" type="button" title="Paparan Kad" class="p-2 rounded-lg transition"></button>
+            <button id="viewListBtn" type="button" title="Paparan Senarai" class="p-2 rounded-lg transition"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tapisan Kategori (Pills Boleh Skrol) -->
+      <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5"></div>
+
+      <!-- Senarai / Grid Kad Bahagian -->
+      <div id="chaptersContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+
+      <!-- Keadaan Kosong -->
+      <div id="emptyChaptersState" class="hidden text-center py-14 px-4 rounded-2xl border border-dashed" style="border-color: var(--paper-border); background-color: var(--paper-card);">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 flex items-center justify-center" id="emptyStateIcon"></div>
+        <h3 class="font-bold text-base mb-1">Tiada bahagian ditemui</h3>
+        <p class="text-xs sm:text-sm opacity-70 mb-4">Cuba tukar kata kunci carian atau pilih tapisan kategori "Semua".</p>
+        <button id="resetFilterBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-white transition" style="background: var(--brand-deep);">
+          Papar Semua Bahagian
+        </button>
+      </div>
+    </main>
+
+    <!-- Kaki Halaman -->
+    <footer class="mt-auto border-t py-4 px-4 text-center text-xs opacity-75" style="border-color: var(--paper-border); background-color: var(--paper-card);">
+      <p id="libFooterText" class="font-medium">
+        © 2027 Sekolah Rendah Agama Tarbiyyah Islamiyah • Buku Digital Pengurusan Takwim dan Organisasi
+      </p>
+      <p class="text-[11px] opacity-75 mt-1">
+        Tip: Klik ikon <span class="font-semibold">Admin</span> untuk memuat naik pecahan PDF Canva, menyusun semula tajuk, atau mengeksport tetapan ke GitHub Pages.
+      </p>
+    </footer>
+  </section>
+
+
+  <!-- =========================================================
+       PAPARAN 3: PEMBACA & PEMBENTANGAN PDF (FULLSCREEN VIEWER)
+       ========================================================= -->
+  <section id="viewerView" class="hidden fixed inset-0 z-50 flex flex-col bg-slate-900 text-white">
+    <!-- Bar Atas Pembaca PDF -->
+    <div class="flex items-center justify-between gap-2 px-2.5 sm:px-4 py-2 border-b border-white/10 shrink-0" style="background: var(--brand-darker);">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="viewerCloseBtn" type="button" class="shrink-0 p-2 sm:px-3 sm:py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+          <span id="viewerBackIcon"></span>
+          <span class="hidden sm:inline">Kembali</span>
+        </button>
+        <div class="min-w-0">
+          <h2 id="viewerTitle" class="text-xs sm:text-sm md:text-base font-bold truncate text-amber-50">Tajuk Bahagian</h2>
+          <p id="viewerSubtitle" class="text-[10px] sm:text-xs text-amber-200/75 truncate">Memuatkan dokumen...</p>
+        </div>
+      </div>
+
+      <!-- Kawalan Mod & Utiliti -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="toggleThumbBtn" type="button" title="Pratonton Halaman" class="hidden md:inline-flex p-2 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
+        <div class="hidden sm:inline-flex rounded-lg bg-black/30 p-0.5 border border-white/10 text-[11px] font-semibold">
+          <button id="modeContinuousBtn" type="button" class="px-2.5 py-1 rounded-md transition">Semua</button>
+          <button id="modeSingleBtn" type="button" class="px-2.5 py-1 rounded-md transition">1 Muka</button>
+        </div>
+        <button id="laserToggleBtn" type="button" title="Penunjuk Laser Pembentangan" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
+        <button id="viewerNotesBtn" type="button" title="Catatan Guru" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
+        <button id="fullscreenBtn" type="button" title="Skrin Penuh Pembentangan" class="hidden sm:inline-flex p-2 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
+        <button id="downloadPdfBtn" type="button" title="Muat Turun PDF" class="p-2 sm:px-3 sm:py-1.5 rounded-lg font-semibold text-xs inline-flex items-center gap-1.5 transition text-slate-900" style="background: var(--brand-accent);">
+          <span id="viewerDownloadIcon"></span>
+          <span class="hidden lg:inline">Muat Turun</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bar Kawalan Zoom, Navigasi Muka Surat & Carian Kata Kunci -->
+    <div id="pdfToolbar" class="bg-slate-800/95 border-b border-white/10 px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 relative z-20">
+      <!-- Navigasi Muka Surat & Mode Mobile -->
+      <div class="flex items-center gap-1.5">
+        <button id="prevPageBtn" type="button" title="Muka Sebelumnya" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 transition"></button>
+        <div class="flex items-center gap-1 text-xs">
+          <input id="pageInput" type="number" min="1" value="1" class="w-11 sm:w-12 text-center py-1 rounded-md bg-slate-900 border border-white/20 text-white text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-amber-400" />
+          <span class="text-slate-300">/ <span id="pageCountLabel">0</span></span>
+        </div>
+        <button id="nextPageBtn" type="button" title="Muka Seterusnya" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 transition"></button>
+        <!-- Toggle cepat mod untuk skrin telefon -->
+        <button id="mobileModeToggleBtn" type="button" class="sm:hidden ml-1 px-2 py-1 rounded-md bg-white/10 border border-white/15 text-[10px] font-semibold text-amber-200">
+          Semua
+        </button>
+      </div>
+
+      <!-- Kawalan Zoom -->
+      <div class="flex items-center gap-1">
+        <button id="zoomOutBtn" type="button" title="Kecilkan (Zoom Out)" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
+        <span id="zoomPercentLabel" class="text-[11px] sm:text-xs font-semibold min-w-[42px] text-center text-amber-200">100%</span>
+        <button id="zoomInBtn" type="button" title="Besarkan (Zoom In)" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
+        <button id="fitWidthBtn" type="button" title="Muat Lebar Skrin" class="px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[10px] sm:text-xs font-medium transition">Lebar</button>
+        <button id="fitPageBtn" type="button" title="Muat Satu Halaman" class="hidden sm:inline-block px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 text-xs font-medium transition">Penuh</button>
+      </div>
+
+      <!-- Carian Kata Kunci dalam PDF -->
+      <div class="relative flex items-center gap-1 w-full md:w-auto md:min-w-[280px] lg:min-w-[330px]">
+        <div class="relative flex-1">
+          <span id="pdfSearchIcon" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></span>
+          <input id="pdfSearchInput" type="search" placeholder="Cari kata kunci dalam PDF (cth: 2027, cuti)..." class="w-full pl-8 pr-16 py-1.5 rounded-lg bg-slate-900 border border-white/20 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70" />
+          <span id="pdfSearchCount" class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-amber-300 pointer-events-none"></span>
+        </div>
+        <button id="searchPrevBtn" type="button" title="Padanan Sebelumnya" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 transition"></button>
+        <button id="searchNextBtn" type="button" title="Padanan Seterusnya" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 transition"></button>
+        <button id="searchListToggleBtn" type="button" title="Senarai Semua Padanan" class="hidden px-2 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-amber-200 text-[10px] font-semibold transition">Senarai</button>
+
+        <!-- Dropdown Senarai Padanan Kata Kunci -->
+        <div id="searchResultsDropdown" class="hidden absolute right-0 top-full mt-1.5 w-full sm:w-96 max-h-72 overflow-y-auto nice-scroll rounded-xl bg-slate-900 border border-amber-400/40 shadow-2xl z-30 p-2"></div>
+      </div>
+    </div>
+
+    <!-- Kawasan Kandungan Pembaca -->
+    <div class="flex-1 flex overflow-hidden relative">
+      <!-- Panel Pratonton Thumbnail (Desktop) -->
+      <aside id="thumbSidebar" class="hidden w-44 lg:w-52 bg-slate-950/90 border-r border-white/10 overflow-y-auto nice-scroll p-3 space-y-3 shrink-0"></aside>
+
+      <!-- Pentas PDF Canvas -->
+      <div id="pdfStage" class="flex-1 overflow-auto nice-scroll bg-slate-900/95 p-3 sm:p-5 md:p-6 relative">
+        <!-- Penunjuk Memuatkan -->
+        <div id="pdfLoadingState" class="hidden flex-col items-center justify-center py-20 text-center">
+          <div class="w-11 h-11 rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin mb-3"></div>
+          <p class="text-sm font-semibold text-amber-100">Memuatkan dokumen PDF...</p>
+          <p id="pdfLoadingHint" class="text-xs text-slate-400 mt-1">Sila tunggu sebentar</p>
+        </div>
+
+        <!-- Keadaan Ralat PDF -->
+        <div id="pdfErrorState" class="hidden max-w-lg mx-auto my-10 p-6 rounded-2xl bg-slate-800 border border-red-400/40 text-center">
+          <div id="pdfErrorIcon" class="w-12 h-12 rounded-full bg-red-500/20 text-red-300 flex items-center justify-center mx-auto mb-3"></div>
+          <h3 class="font-bold text-base text-white mb-1">Tidak dapat memaparkan PDF ini</h3>
+          <p id="pdfErrorMessage" class="text-xs text-slate-300 mb-4 leading-relaxed"></p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <a id="pdfOpenExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold text-xs transition">
+              Buka dalam Tab Baharu
+            </a>
+            <button id="pdfErrorRetryBtn" type="button" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs transition">
+              Cuba Semula
+            </button>
+            <button id="pdfErrorEditBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
+              Ubah Pautan (Admin)
+            </button>
+          </div>
+        </div>
+
+        <!-- Bekas Canvas Halaman PDF.js -->
+        <div id="pdfPagesWrapper" class="flex flex-col items-center gap-5 pb-12"></div>
+
+        <!-- Bekas Google Drive Embed Fallback -->
+        <div id="gdriveWrapper" class="hidden w-full h-full flex flex-col">
+          <div class="mb-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] sm:text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2">
+            <span>Mod Google Drive Embed: Gunakan butang zoom &amp; carian terbina di dalam tetingkap Google Drive di bawah.</span>
+            <a id="gdriveDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-amber-300 hover:text-amber-200">Buka Penuh di Drive</a>
+          </div>
+          <iframe id="gdriveIframe" class="w-full flex-1 min-h-[70vh] rounded-xl bg-white border border-white/15" allow="autoplay"></iframe>
+        </div>
+      </div>
+
+      <!-- Butang Terapung Bawah untuk Mod 1 Muka (Mudah di Telefon & Projektor) -->
+      <div id="singleModeFloatNav" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2 rounded-full bg-slate-900/90 border border-amber-400/35 backdrop-blur-md shadow-2xl">
+        <button id="floatPrevBtn" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/25 transition"></button>
+        <span id="floatPageLabel" class="text-xs font-bold text-amber-200 min-w-[68px] text-center">Muka 1 / 1</span>
+        <button id="floatNextBtn" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/25 transition"></button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       LACI CATATAN PERIBADI GURU (NOTES DRAWER)
+       ========================================================= -->
+  <div id="notesOverlay" class="hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-[2px] flex justify-end">
+    <div class="w-full max-w-md h-full flex flex-col shadow-2xl border-l animate-in" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
+      <div class="p-4 text-white flex items-center justify-between" style="background: var(--brand-deep);">
+        <div>
+          <h3 class="font-serif font-bold text-base">Catatan Mesyuarat Saya</h3>
+          <p class="text-[11px] text-amber-200/85">Disimpan secara peribadi pada peranti anda</p>
+        </div>
+        <button id="closeNotesBtn" type="button" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition"></button>
+      </div>
+
+      <!-- Tab Catatan Semasa vs Umum -->
+      <div class="p-3 border-b flex gap-2" style="border-color: var(--paper-border);">
+        <button id="noteTabGeneral" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition">Catatan Umum</button>
+        <button id="noteTabSection" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition">Bahagian Semasa</button>
+      </div>
+
+      <div class="p-4 flex-1 flex flex-col overflow-hidden">
+        <label id="noteContextLabel" class="text-xs font-semibold opacity-75 mb-2">Mesyuarat Guru 30 Disember 2026 — Catatan Umum</label>
+        <textarea id="noteTextarea" placeholder="Tulis nota penting, tarikh pindaan, nama ahli jawatankuasa atau peringatan di sini..." class="flex-1 w-full p-3.5 rounded-xl border text-sm leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-amber-400/70" style="background-color: var(--paper-bg); border-color: var(--paper-border); color: var(--ink);"></textarea>
+        <p class="text-[11px] opacity-65 mt-2 flex items-center justify-between">
+          <span id="noteSavedStatus">Auto-simpan aktif</span>
+          <span id="noteCharCount">0 aksara</span>
+        </p>
+      </div>
+
+      <div class="p-3.5 border-t flex items-center gap-2" style="border-color: var(--paper-border);">
+        <button id="copyNoteBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold border transition hover:bg-amber-50 dark:hover:bg-slate-800" style="border-color: var(--paper-border);">
+          Salin Catatan
+        </button>
+        <button id="downloadNoteBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold text-white transition" style="background: var(--brand-deep);">
+          Muat Turun (.txt)
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       MODAL KATA LALUAN ADMIN (24524)
+       ========================================================= -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="passwordCard" class="w-full max-w-sm rounded-2xl shadow-2xl border overflow-hidden animate-in" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
+      <div class="p-5 text-center text-white relative" style="background: linear-gradient(135deg, var(--brand-darker) 0%, var(--brand-deep) 100%);">
+        <button id="closePassModalBtn" type="button" class="absolute top-3 right-3 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"></button>
+        <div id="passShieldIcon" class="w-12 h-12 rounded-full mx-auto mb-2.5 flex items-center justify-center border border-amber-300/50 bg-black/25 text-amber-300"></div>
+        <h3 class="font-serif text-lg font-bold">Akses Panel Pentadbir</h3>
+        <p class="text-xs text-amber-100/80 mt-0.5">Masukkan kata laluan admin untuk mengurus dokumen</p>
+      </div>
+
+      <form id="passwordForm" class="p-5 space-y-4">
+        <div class="relative">
+          <input id="adminPasswordInput" type="password" inputmode="numeric" autocomplete="off" placeholder="•••••" class="w-full text-center tracking-[0.45em] text-xl font-bold py-3 px-10 rounded-xl border focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border); color: var(--ink);" />
+          <button id="togglePassVisBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"></button>
+        </div>
+
+        <p id="passErrorMsg" class="hidden text-center text-xs font-semibold text-red-600 dark:text-red-400">
+          Kata laluan tidak tepat. Sila cuba lagi.
+        </p>
+
+        <!-- Pad Kekunci Numerik untuk kemudahan telefon -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-pin="1" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">1</button>
+          <button type="button" data-pin="2" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">2</button>
+          <button type="button" data-pin="3" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">3</button>
+          <button type="button" data-pin="4" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">4</button>
+          <button type="button" data-pin="5" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">5</button>
+          <button type="button" data-pin="6" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">6</button>
+          <button type="button" data-pin="7" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">7</button>
+          <button type="button" data-pin="8" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">8</button>
+          <button type="button" data-pin="9" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">9</button>
+          <button type="button" data-pin="clear" class="pin-btn py-2.5 rounded-xl border text-xs font-semibold hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 transition" style="border-color: var(--paper-border);">Kosong</button>
+          <button type="button" data-pin="0" class="pin-btn py-2.5 rounded-xl border font-bold text-base hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">0</button>
+          <button type="button" data-pin="del" class="pin-btn py-2.5 rounded-xl border text-xs font-semibold hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">Padam</button>
+        </div>
+
+        <button type="submit" class="gold-btn w-full py-3 rounded-xl font-bold text-sm transition">
+          Log Masuk Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       PANEL PENGURUSAN ADMIN (FULL-FEATURED)
+       ========================================================= -->
+  <div id="adminModal" class="hidden fixed inset-0 z-[80] bg-black/65 backdrop-blur-sm flex items-center justify-center sm:p-4 md:p-6">
+    <div class="w-full h-full sm:h-[92vh] sm:max-w-5xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl border animate-in" style="background-color: var(--paper-bg); border-color: var(--paper-border); color: var(--ink);">
+      <!-- Header Admin -->
+      <div class="px-4 sm:px-6 py-3.5 text-white flex items-center justify-between gap-2 shrink-0" style="background: linear-gradient(120deg, var(--brand-darker) 0%, var(--brand-deep) 100%);">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="adminHeaderIcon" class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-300 flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <h2 class="font-serif font-bold text-base sm:text-lg truncate">Panel Pentadbir Buku Digital</h2>
+            <p class="text-[11px] text-amber-200/80 truncate">Urus bahagian, susunan, PDF pecahan &amp; kulit buku 2027</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="adminLockBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-500/25 hover:bg-red-500/40 border border-red-300/40 text-red-100 text-xs font-semibold transition">
+            Kunci
+          </button>
+          <button id="adminCloseBtn" type="button" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"></button>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi Admin -->
+      <div class="px-3 sm:px-6 pt-2.5 border-b flex gap-1.5 overflow-x-auto no-scrollbar shrink-0" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+        <button data-admin-tab="sections" type="button" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
+          Kandungan &amp; Susunan
+        </button>
+        <button data-admin-tab="cover" type="button" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
+          Kulit Buku &amp; Identiti
+        </button>
+        <button data-admin-tab="backup" type="button" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap">
+          Sandaran &amp; GitHub Pages
+        </button>
+      </div>
+
+      <!-- Kandungan Tab -->
+      <div class="flex-1 overflow-y-auto nice-scroll p-4 sm:p-6">
+        <!-- TAB 1: KANDUNGAN & SUSUNAN -->
+        <div id="adminTabSections" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base">Senarai Bahagian Buku Pengurusan</h3>
+              <p class="text-xs opacity-70">Heret (drag &amp; drop) atau guna butang naik/turun untuk menyusun semula turutan tajuk.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="adminSortAZBtn" type="button" class="px-3 py-2 rounded-xl border text-xs font-semibold hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+                Susun A → Z
+              </button>
+              <button id="adminAddSectionBtn" type="button" class="gold-btn px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
+                <span id="addSecIcon"></span>
+                <span>Tambah Bahagian</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="adminSectionsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TAB 2: KULIT BUKU & IDENTITI -->
+        <div id="adminTabCover" class="hidden space-y-5 max-w-3xl">
+          <div class="rounded-2xl p-4 sm:p-5 border space-y-4" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+            <h3 class="font-bold text-base border-b pb-2" style="border-color: var(--paper-border);">Maklumat Kulit Buku &amp; Institusi</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Tajuk Utama Buku</label>
+                <input id="cfgTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Nama Sekolah / Institusi</label>
+                <input id="cfgSchool" type="text" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Tahun / Sesi</label>
+                <input id="cfgYear" type="text" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Tarikh Mesyuarat (Untuk Kiraan Mundur)</label>
+                <input id="cfgMeetingDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Nota Mesyuarat pada Kulit</label>
+                <input id="cfgMeetingNote" type="text" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Motto / Slogan</label>
+                <input id="cfgSubtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+              </div>
+            </div>
+
+            <!-- Pilihan Tema Warna Kulit -->
+            <div>
+              <label class="block text-xs font-semibold mb-2">Warna Tema Kulit Buku Diari</label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" data-color-theme="emerald" class="theme-preset-btn p-3 rounded-xl border-2 text-center transition" style="background: #0b3b2c; color: #f8e59d;">
+                  <div class="text-xs font-bold">Zamrud Emas</div>
+                  <div class="text-[10px] opacity-80">Klasik Islamik</div>
+                </button>
+                <button type="button" data-color-theme="navy" class="theme-preset-btn p-3 rounded-xl border-2 text-center transition" style="background: #0f2544; color: #f8e59d;">
+                  <div class="text-xs font-bold">Nilam Emas</div>
+                  <div class="text-[10px] opacity-80">Korporat Rasmi</div>
+                </button>
+                <button type="button" data-color-theme="burgundy" class="theme-preset-btn p-3 rounded-xl border-2 text-center transition" style="background: #4a1521; color: #f8e59d;">
+                  <div class="text-xs font-bold">Maroon Emas</div>
+                  <div class="text-[10px] opacity-80">Eksekutif Mewah</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Logo Sekolah -->
+            <div>
+              <label class="block text-xs font-semibold mb-1">Pautan Logo Sekolah (Pilihan — kosongkan untuk lencana SVG rasmi)</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="cfgLogoUrl" type="url" placeholder="https://... atau images/logo.png" class="flex-1 px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+                <label class="cursor-pointer px-4 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-amber-50 dark:hover:bg-slate-800 transition shrink-0" style="border-color: var(--paper-border);">
+                  <span>Muat Naik Imej</span>
+                  <input id="cfgLogoFileInput" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="cfgClearLogoBtn" type="button" class="px-3 py-2.5 rounded-xl border text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition shrink-0" style="border-color: var(--paper-border);">
+                  Guna SVG Asal
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+              <button id="saveCoverCfgBtn" type="button" class="gold-btn px-6 py-2.5 rounded-xl text-sm font-bold transition">
+                Simpan Tetapan Kulit
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SANDARAN & GITHUB PAGES -->
+        <div id="adminTabBackup" class="hidden space-y-4 max-w-3xl">
+          <!-- Kad Penting: Cara Simpan Multi-Peranti -->
+          <div class="rounded-2xl p-4 sm:p-5 border" style="background-color: var(--paper-card); border-color: var(--brand-accent);">
+            <h3 class="font-bold text-sm sm:text-base mb-1.5">Panduan Edaran kepada Semua Guru (GitHub Pages / Laman Rasmi)</h3>
+            <p class="text-xs sm:text-sm opacity-80 leading-relaxed mb-3">
+              PDF yang dimuat naik terus di pelayar akan disimpan dalam memori peranti ini sahaja (<strong>IndexedDB</strong> — sesuai untuk simpanan luar talian &amp; pembentangan laptop anda). Untuk memastikan <strong>semua guru</strong> di telefon masing-masing melihat susunan tajuk dan fail PDF yang sama:
+            </p>
+            <ol class="text-xs space-y-1.5 list-decimal list-inside opacity-90 mb-3">
+              <li>Letakkan pecahan PDF yang telah dimampatkan di dalam folder <code class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 font-mono">pdf/</code> di repositori GitHub anda.</li>
+              <li>Di panel admin, pilih sumber <strong>Pautan PDF / Laluan Fail</strong> dan isi contohnya <code class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 font-mono">pdf/01-takwim-2027.pdf</code> (atau pautan penuh Google Drive).</li>
+              <li>Klik <strong>Eksport tetapan-buku-2027.json</strong> di bawah dan muat naik fail JSON itu bersebelahan <code class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 font-mono">index.html</code>. Aplikasi akan membacanya secara automatik!</li>
+            </ol>
+            <pre class="text-[11px] font-mono p-3 rounded-xl bg-slate-900 text-amber-200 overflow-x-auto leading-relaxed">buku-pengurusan-2027/
+├── index.html                   (fail ini)
+├── tetapan-buku-2027.json       (hasil eksport admin)
+└── pdf/
+    ├── 01-profil-sekolah.pdf
+    ├── 02-carta-organisasi.pdf
+    └── 03-takwim-2027.pdf</pre>
+          </div>
+
+          <!-- Eksport & Import JSON -->
+          <div class="rounded-2xl p-4 sm:p-5 border grid grid-cols-1 sm:grid-cols-2 gap-3" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+            <button id="exportJsonBtn" type="button" class="gold-btn py-3 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition">
+              <span id="exportJsonIcon"></span>
+              <span>Eksport tetapan-buku-2027.json</span>
+            </button>
+            <label class="cursor-pointer py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">
+              <span id="importJsonIcon"></span>
+              <span>Import Fail JSON</span>
+              <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+            <button id="copyJsonBtn" type="button" class="py-2.5 px-4 rounded-xl border text-xs font-semibold hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">
+              Salin Kod JSON ke Clipboard
+            </button>
+            <button id="reloadServerJsonBtn" type="button" class="py-2.5 px-4 rounded-xl border text-xs font-semibold hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">
+              Muat Semula dari Pelayan
+            </button>
+          </div>
+
+          <!-- Storan Peranti & Reset -->
+          <div class="rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+            <div>
+              <h4 class="font-bold text-sm">Storan Fail PDF Tempatan (IndexedDB)</h4>
+              <p id="storageStatsLabel" class="text-xs opacity-75 mt-0.5">Mengira penggunaan storan...</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="clearLocalPdfsBtn" type="button" class="px-3.5 py-2 rounded-xl border border-amber-400/50 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-50 dark:hover:bg-amber-900/20 transition">
+                Kosongkan PDF Lokal
+              </button>
+              <button id="resetAllDefaultBtn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">
+                Reset Semua ke Asal
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       MODAL TAMBAH / SUNting BAHAGIAN (ADMIN)
+       ========================================================= -->
+  <div id="sectionModal" class="hidden fixed inset-0 z-[95] bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-xl max-h-[92vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl border animate-in" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
+      <div class="px-5 py-3.5 text-white flex items-center justify-between shrink-0" style="background: var(--brand-deep);">
+        <h3 id="sectionModalTitle" class="font-serif font-bold text-base sm:text-lg">Tambah Bahagian Baharu</h3>
+        <button id="closeSectionModalBtn" type="button" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"></button>
+      </div>
+
+      <form id="sectionForm" class="p-4 sm:p-5 overflow-y-auto nice-scroll space-y-4">
+        <input id="secId" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-semibold mb-1">Tajuk Bahagian *</label>
+            <input id="secTitle" type="text" required placeholder="cth: Takwim Persekolahan 2027" class="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Kod/Bab</label>
+            <input id="secCode" type="text" maxlength="6" placeholder="01" class="w-full px-3.5 py-2.5 rounded-xl border text-sm text-center font-bold uppercase focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Penerangan Ringkas / Subtajuk</label>
+          <textarea id="secSubtitle" rows="2" placeholder="cth: Cuti penggal, tarikh mesyuarat, dan program tahunan sekolah." class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Kategori</label>
+            <input id="secCategory" type="text" list="categorySuggestions" placeholder="cth: Takwim" class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);" />
+            <datalist id="categorySuggestions">
+              <option value="Pengenalan"></option>
+              <option value="Organisasi"></option>
+              <option value="Takwim"></option>
+              <option value="Kurikulum"></option>
+              <option value="HEM"></option>
+              <option value="Kokurikulum"></option>
+              <option value="Khas"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Warna Lencana</label>
+            <select id="secColor" class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
+              <option value="emerald">Hijau Zamrud</option>
+              <option value="amber">Emas / Amber</option>
+              <option value="teal">Biru Firuz (Teal)</option>
+              <option value="blue">Biru Nilam</option>
+              <option value="rose">Merah Delima</option>
+              <option value="purple">Ungu Eksekutif</option>
+              <option value="slate">Kelabu Perak</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pemilih Ikon -->
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Ikon Bahagian</label>
+          <div id="secIconPicker" class="grid grid-cols-6 sm:grid-cols-8 gap-2"></div>
+        </div>
+
+        <!-- Sumber Fail PDF -->
+        <div class="rounded-xl border p-3.5 space-y-3" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
+          <label class="block text-xs font-bold uppercase tracking-wide opacity-80">Sumber Dokumen PDF</label>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-semibold">
+            <button type="button" data-src-type="upload" class="src-type-btn py-2 px-2 rounded-lg border transition">Muat Naik PDF</button>
+            <button type="button" data-src-type="url" class="src-type-btn py-2 px-2 rounded-lg border transition">Pautan / Fail</button>
+            <button type="button" data-src-type="gdrive" class="src-type-btn py-2 px-2 rounded-lg border transition">Google Drive</button>
+            <button type="button" data-src-type="demo" class="src-type-btn py-2 px-2 rounded-lg border transition">PDF Contoh</button>
+          </div>
+
+          <!-- Panel Muat Naik -->
+          <div id="srcPanelUpload" class="hidden space-y-2">
+            <label class="block cursor-pointer border-2 border-dashed rounded-xl p-4 text-center hover:border-amber-400 transition" style="border-color: var(--paper-border);">
+              <div id="uploadDropIcon" class="w-8 h-8 mx-auto mb-1 text-amber-600"></div>
+              <p class="text-xs font-semibold">Klik untuk pilih fail PDF daripada peranti</p>
+              <p class="text-[10px] opacity-65 mt-0.5">Disimpan dalam IndexedDB pelayar ini (disyorkan &lt; 25MB per fail)</p>
+              <input id="secPdfFileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+            </label>
+            <div id="secUploadedInfo" class="hidden text-xs px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-300/60 text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-2">
+              <span id="secUploadedName" class="truncate font-medium"></span>
+              <button id="removeUploadedPdfBtn" type="button" class="text-red-600 dark:text-red-400 font-bold shrink-0">Buang</button>
+            </div>
+          </div>
+
+          <!-- Panel URL / Laluan Relatif GitHub -->
+          <div id="srcPanelUrl" class="hidden space-y-1.5">
+            <input id="secPdfUrlInput" type="text" placeholder="cth: pdf/03-takwim-2027.pdf atau https://..." class="w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-card); border-color: var(--paper-border);" />
+            <p class="text-[10px] opacity-70">Disyorkan untuk GitHub Pages supaya semua guru boleh zoom &amp; cari kata kunci terus.</p>
+          </div>
+
+          <!-- Panel Google Drive -->
+          <div id="srcPanelGdrive" class="hidden space-y-1.5">
+            <input id="secGdriveInput" type="url" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-400" style="background-color: var(--paper-card); border-color: var(--paper-border);" />
+            <p class="text-[10px] opacity-70">Pastikan akses Google Drive ditetapkan kepada <strong>Anyone with the link can view</strong>.</p>
+          </div>
+
+          <!-- Panel Demo -->
+          <div id="srcPanelDemo" class="hidden text-xs opacity-80 leading-relaxed">
+            Menggunakan penjana dokumen PDF contoh terbina dalam aplikasi (lengkap dengan teks boleh cari &amp; pelbagai muka surat) untuk tujuan pratonton sementara menunggu fail sebenar Canva.
+          </div>
+        </div>
+
+        <!-- Status Paparan -->
+        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+          <input id="secVisible" type="checkbox" checked class="w-4 h-4 accent-emerald-700 rounded" />
+          <span class="text-xs sm:text-sm font-medium">Papar bahagian ini kepada guru-guru</span>
+        </label>
+
+        <div class="pt-2 border-t flex items-center justify-end gap-2" style="border-color: var(--paper-border);">
+          <button id="cancelSectionBtn" type="button" class="px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">
+            Batal
+          </button>
+          <button type="submit" class="gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">
+            Simpan Bahagian
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       MODAL PENGESAHAN TERSUAI (PENGGANTI confirm())
+       ========================================================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[110] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl p-5 shadow-2xl border animate-in text-center" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
+      <div id="confirmIcon" class="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center bg-amber-100 dark:bg-amber-900/35 text-amber-600 dark:text-amber-300"></div>
+      <h3 id="confirmTitle" class="font-bold text-base mb-1.5">Pengesahan</h3>
+      <p id="confirmMessage" class="text-xs sm:text-sm opacity-80 mb-5 leading-relaxed"></p>
+      <div class="flex items-center gap-2">
+        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">
+          Batal
+        </button>
+        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
+          Ya, Teruskan
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       SKRIP UTAMA APLIKASI
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         1. PEMALAR & KOLEKSI IKON SVG (100% crisp & offline)
+         --------------------------------------------------------- */
+      const ADMIN_PASSCODE = '24524';
+      const STORAGE_KEY = 'srati_buku_2027_state_v1';
+      const NOTES_KEY = 'srati_buku_2027_notes_v1';
+      const THEME_KEY = 'srati_buku_2027_dark_v1';
+      const DB_NAME = 'SratiBuku2027FilesDB';
+      const DB_STORE = 'pdfBlobs';
+
+      const ICONS = {
+        book: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
+        bookOpen: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2 6a2 2 0 012-2h5a3 3 0 013 3v12a2 2 0 00-2-2H4a2 2 0 01-2-2V6zm20 0a2 2 0 00-2-2h-5a3 3 0 00-3 3v12a2 2 0 012-2h6a2 2 0 002-2V6z"/></svg>',
+        calendar: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>',
+        users: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6 5.87v-2a4 4 0 00-3-3.87m3 5.87a4 4 0 00-4-4H8a4 4 0 00-4 4m12-10a3 3 0 11-6 0 3 3 0 016 0zm6 2a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/></svg>',
+        cap: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l10 5-10 5L2 8l10-5zm0 10l6.5-3.25V15a6.5 6.5 0 01-13 0V9.75L12 13z"/></svg>',
+        heart: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>',
+        trophy: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-17h10v4a5 5 0 01-10 0V4zm0 2H4v1a3 3 0 003 3m10-4h3v1a3 3 0 01-3 3"/></svg>',
+        star: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>',
+        file: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/><path stroke-linecap="round" d="M13 3v5a1 1 0 001 1h5"/></svg>',
+        building: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5"/></svg>',
+        compass: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg>',
+        layers: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l9 4.5-9 4.5L3 6.5 12 2zM3 12l9 4.5 9-4.5M3 17.5l9 4.5 9-4.5"/></svg>',
+        award: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5L7 21l5-3 5 3-1.5-8.5"/></svg>',
+        shield: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>',
+        lock: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"/></svg>',
+        unlock: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path stroke-linecap="round" d="M8 11V7a4 4 0 017.87-1"/></svg>',
+        search: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>',
+        sun: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>',
+        moon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>',
+        plus: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>',
+        minus: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14"/></svg>',
+        close: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg>',
+        arrowLeft: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>',
+        arrowRight: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
+        arrowUp: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>',
+        arrowDown: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>',
+        download: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>',
+        upload: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/></svg>',
+        edit: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>',
+        trash: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>',
+        eye: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>',
+        eyeOff: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 012.223-3.592M6.228 6.228A9.97 9.97 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.97 9.97 0 01-1.563 2.71M3 3l18 18"/></svg>',
+        grip: '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>',
+        grid: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+        list: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+        note: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>',
+        home: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1v-9.5z"/></svg>',
+        expand: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>',
+        laser: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/><path stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>',
+        thumbs: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="11" y="4" width="10" height="16" rx="1"/></svg>',
+        alert: '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>',
+        spark: '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>'
+      };
+
+      const PICKABLE_ICONS = ['book', 'users', 'calendar', 'cap', 'heart', 'trophy', 'star', 'file', 'building', 'compass', 'layers', 'award', 'shield', 'bookOpen'];
+
+      const BADGE_COLORS = {
+        emerald: { bg: 'bg-emerald-100 dark:bg-emerald-900/40', text: 'text-emerald-800 dark:text-emerald-200', border: 'border-emerald-300/70 dark:border-emerald-700/60', solid: 'bg-emerald-700' },
+        amber: { bg: 'bg-amber-100 dark:bg-amber-900/40', text: 'text-amber-800 dark:text-amber-200', border: 'border-amber-300/70 dark:border-amber-700/60', solid: 'bg-amber-600' },
+        teal: { bg: 'bg-teal-100 dark:bg-teal-900/40', text: 'text-teal-800 dark:text-teal-200', border: 'border-teal-300/70 dark:border-teal-700/60', solid: 'bg-teal-700' },
+        blue: { bg: 'bg-blue-100 dark:bg-blue-900/40', text: 'text-blue-800 dark:text-blue-200', border: 'border-blue-300/70 dark:border-blue-700/60', solid: 'bg-blue-700' },
+        rose: { bg: 'bg-rose-100 dark:bg-rose-900/40', text: 'text-rose-800 dark:text-rose-200', border: 'border-rose-300/70 dark:border-rose-700/60', solid: 'bg-rose-700' },
+        purple: { bg: 'bg-purple-100 dark:bg-purple-900/40', text: 'text-purple-800 dark:text-purple-200', border: 'border-purple-300/70 dark:border-purple-700/60', solid: 'bg-purple-700' },
+        slate: { bg: 'bg-slate-200 dark:bg-slate-800', text: 'text-slate-700 dark:text-slate-200', border: 'border-slate-300 dark:border-slate-700', solid: 'bg-slate-700' }
+      };
+
+      const OFFICIAL_EMBLEM_SVG = `
+        <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f7e396"/>
+              <stop offset="50%" stop-color="#d4af37"/>
+              <stop offset="100%" stop-color="#9c7a19"/>
+            </linearGradient>
+          </defs>
+          <!-- Bintang 8 penjuru Islamik -->
+          <path d="M50 6 L61 24 L82 20 L77 41 L94 50 L77 59 L82 80 L61 76 L50 94 L39 76 L18 80 L23 59 L6 50 L23 41 L18 20 L39 24 Z" fill="none" stroke="url(#crestGold)" stroke-width="2.4"/>
+          <circle cx="50" cy="50" r="31" fill="#082d22" stroke="url(#crestGold)" stroke-width="2"/>
+          <!-- Bulan sabit -->
+          <path d="M54 24 A13 13 0 1 0 54 46 A10 10 0 1 1 54 24 Z" fill="url(#crestGold)" transform="rotate(-15 50 35)"/>
+          <polygon points="57,26 58.6,30.5 63.3,30.5 59.5,33.3 61,37.8 57,35 53,37.8 54.5,33.3 50.7,30.5 55.4,30.5" fill="#f8e59d"/>
+          <!-- Buku terbuka -->
+          <path d="M29 58 Q40 52 50 60 Q60 52 71 58 L71 71 Q60 66 50 73 Q40 66 29 71 Z" fill="none" stroke="url(#crestGold)" stroke-width="2.3" stroke-linejoin="round"/>
+          <line x1="50" y1="60" x2="50" y2="73" stroke="url(#crestGold)" stroke-width="2"/>
+        </svg>
+      `;
+
+      /* ---------------------------------------------------------
+         2. DATA ASAL (DEFAULT STATE)
+         --------------------------------------------------------- */
+      function createDefaultState() {
+        return {
+          version: 2,
+          updatedAt: new Date().toISOString(),
+          config: {
+            title: 'Buku Digital Pengurusan Takwim dan Organisasi',
+            schoolName: 'Sekolah Rendah Agama Tarbiyyah Islamiyah',
+            year: '2027',
+            subtitle: '“Berilmu, Beramal, Berjihad”',
+            meetingDate: '2026-12-30',
+            meetingNote: '',
+            colorTheme: 'emerald',
+            logoUrl: ''
+          },
+          sections: [
+            {
+              id: 'sec-01',
+              code: '01',
+              title: 'Kata Aluan & Profil Sekolah',
+              subtitle: 'Visi, misi, piagam pelanggan, dan hala tuju sekolah sesi 2027.',
+              category: 'Pengenalan',
+              color: 'emerald',
+              icon: 'building',
+              visible: true,
+              sourceType: 'demo',
+              pdfUrl: '',
+              gdriveUrl: '',
+              fileName: ''
+            },
+            {
+              id: 'sec-02',
+              code: '02',
+              title: 'Carta Organisasi & Pentadbiran',
+              subtitle: 'Struktur pentadbiran, pengurusan tertinggi, serta senarai guru dan staf 2027.',
+              category: 'Organisasi',
+              color: 'blue',
+              icon: 'users',
+              visible: true,
+              sourceType: 'demo',
+              pdfUrl: '',
+              gdriveUrl: '',
+              fileName: ''
+            },
+            {
+              id: 'sec-03',
+              code: '03',
+              title: 'Takwim Persekolahan 2027',
+              subtitle: 'Kalendar akademik, cuti penggal, tarikh mesyuarat guru dan program tahunan.',
+              category: 'Takwim',
+              color: 'amber',
+              icon: 'calendar',
+              visible: true,
+              sourceType: 'demo',
+              pdfUrl: '',
+              gdriveUrl: '',
+              fileName: ''
+            },
+            {
+              id: 'sec-04',
+              code: '04',
+              title: 'Pengurusan Kurikulum & Akademik',
+              subtitle: 'Jawatankuasa panitia, agihan tugas mengajar, pencerapan dan peperiksaan.',
+              category: 'Kurikulum',
+              color: 'teal',
+              icon: 'cap',
+              visible: true,
+              sourceType: 'demo',
+              pdfUrl: '',
+              gdriveUrl: '',
+              fileName: ''
+            },
+            {
+              id: 'sec-05',
+              code: '05',
+              title: 'Pengurusan Hal Ehwal Murid (HEM)',
+              subtitle: 'Disiplin, kebajikan, bimbingan kaunseling, SPBT, RMT dan keselamatan murid.',
+              category: 'HEM',
+              color: 'rose',
+              icon: 'heart',
+              visible: true,
+              sourceType: 'demo',
+              pdfUrl: '',
+              gdriveUrl: '',
+              fileName: ''
+            },
+            {
+              id: 'sec-06',
+              code: '06',
+              title: 'Pengurusan Kokurikulum & Sukan',
+              subtitle: 'Unit beruniform, kelab & persatuan, sukan permainan dan jadual perjumpaan.',
+              category: 'Kokurikulum',
+              color: 'purple',
+              icon: 'trophy',
+              visible: true,
+              sourceType: 'demo',
+              pdfUrl: '',
+              gdriveUrl: '',
+              fileName: ''
+            },
+            {
+              id: 'sec-07',
+              code: '07',
+              title: 'Program Tarbiyyah, Bina Insan & Khas',
+              subtitle: 'Aktiviti dakwah, sambutan kebesaran Islam, jadual bertugas mingguan dan lampiran.',
+              category: 'Khas',
+              color: 'slate',
+              icon: 'star',
+              visible: true,
+              sourceType: 'demo',
+              pdfUrl: '',
+              gdriveUrl: '',
+              fileName: ''
+            }
+          ]
+        };
+      }
+
+      /* ---------------------------------------------------------
+         3. KEADAAN APLIKASI GLOBAL (APP STATE)
+         --------------------------------------------------------- */
+      const App = {
+        state: null,
+        notes: { general: '', sections: {} },
+        noteTab: 'general',
+        darkMode: false,
+        currentView: 'cover',
+        isAdmin: false,
+        activeSectionId: null,
+        libCategory: 'Semua',
+        libSearch: '',
+        libSort: 'custom',
+        libLayout: 'grid',
+        dragSrcId: null,
+        pendingUploadFile: null,
+        pendingUploadRemoved: false,
+        editingSectionIcon: 'book',
+        editingSectionSrcType: 'upload',
+        confirmCallback: null
+      };
+
+      /* ---------------------------------------------------------
+         4. STORAN TEMPATAN & INDEXEDDB (PDF LOKAL + TETAPAN)
+         --------------------------------------------------------- */
+      const StorageDB = {
+        readJSON(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            return JSON.parse(raw);
+          } catch (err) {
+            return fallback;
+          }
+        },
+        writeJSON(key, value) {
+          try {
+            localStorage.setItem(key, JSON.stringify(value));
+            return true;
+          } catch (err) {
+            if (typeof showToast === 'function') {
+              showToast('Storan pelayar penuh atau disekat. Perubahan mungkin tidak tersimpan kekal.', 'warn');
+            }
+            return false;
+          }
+        },
+        openDB() {
+          return new Promise((resolve, reject) => {
+            if (!window.indexedDB) {
+              reject(new Error('IndexedDB tidak disokong oleh pelayar ini.'));
+              return;
+            }
+            try {
+              const req = window.indexedDB.open(DB_NAME, 1);
+              req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains(DB_STORE)) {
+                  db.createObjectStore(DB_STORE, { keyPath: 'id' });
+                }
+              };
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = () => reject(req.error || new Error('Gagal membuka pangkalan data lokal.'));
+            } catch (err) {
+              reject(err);
+            }
+          });
+        },
+        saveFile(id, blob, fileName) {
+          return this.openDB().then((db) => new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).put({
+              id,
+              blob,
+              fileName: fileName || 'dokumen.pdf',
+              size: blob ? blob.size : 0,
+              savedAt: new Date().toISOString()
+            });
+            tx.oncomplete = () => { db.close(); resolve(true); };
+            tx.onerror = () => { db.close(); reject(tx.error || new Error('Ralat menyimpan fail ke IndexedDB.')); };
+            tx.onabort = () => { db.close(); reject(tx.error || new Error('Simpanan fail dibatalkan.')); };
+          }));
+        },
+        getFile(id) {
+          return this.openDB().then((db) => new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).get(id);
+            req.onsuccess = () => {
+              const res = req.result || null;
+              db.close();
+              resolve(res);
+            };
+            req.onerror = () => { db.close(); reject(req.error || new Error('Ralat membaca fail lokal.')); };
+          }));
+        },
+        deleteFile(id) {
+          return this.openDB().then((db) => new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).delete(id);
+            tx.oncomplete = () => { db.close(); resolve(true); };
+            tx.onerror = () => { db.close(); resolve(false); };
+          })).catch(() => false);
+        },
+        clearAllFiles() {
+          return this.openDB().then((db) => new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).clear();
+            tx.oncomplete = () => { db.close(); resolve(true); };
+            tx.onerror = () => { db.close(); reject(tx.error || new Error('Gagal mengosongkan fail lokal.')); };
+          }));
+        },
+        getStorageSummary() {
+          return this.openDB().then((db) => new Promise((resolve) => {
+            let count = 0;
+            let totalBytes = 0;
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).openCursor();
+            req.onsuccess = (e) => {
+              const cursor = e.target.result;
+              if (cursor) {
+                count++;
+                totalBytes += cursor.value.size || (cursor.value.blob ? cursor.value.blob.size : 0);
+                cursor.continue();
+              }
+            };
+            tx.oncomplete = () => { db.close(); resolve({ count, totalBytes }); };
+            tx.onerror = () => { db.close(); resolve({ count: 0, totalBytes: 0 }); };
+          })).catch(() => ({ count: 0, totalBytes: 0 }));
+        }
+      };
+
+      /* ---------------------------------------------------------
+         5. FUNGSI BANTUAN, TEMA, TOAST & PENGESAHAN TERSUAI
+         --------------------------------------------------------- */
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatBytes(bytes) {
+        const num = Number(bytes) || 0;
+        if (num <= 0) return '0 B';
+        if (num < 1024) return `${num} B`;
+        if (num < 1024 * 1024) return `${(num / 1024).toFixed(1)} KB`;
+        if (num < 1024 * 1024 * 1024) return `${(num / (1024 * 1024)).toFixed(2)} MB`;
+        return `${(num / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+      }
+
+      function extractGdriveId(url) {
+        if (!url || typeof url !== 'string') return '';
+        const patterns = [
+          /\/file\/d\/([a-zA-Z0-9_-]{10,})/,
+          /\/d\/([a-zA-Z0-9_-]{10,})/,
+          /[?&]id=([a-zA-Z0-9_-]{10,})/
+        ];
+        for (const rx of patterns) {
+          const match = url.match(rx);
+          if (match && match[1]) return match[1];
+        }
+        return '';
+      }
+
+      function copyTextSafe(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = String(text ?? '');
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return !!ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function saveState() {
+        if (!App.state) return;
+        App.state.updatedAt = new Date().toISOString();
+        StorageDB.writeJSON(STORAGE_KEY, App.state);
+      }
+
+      function applyThemes() {
+        const root = document.documentElement;
+        root.classList.toggle('dark', !!App.darkMode);
+
+        const colorTheme = (App.state && App.state.config && App.state.config.colorTheme) || 'emerald';
+        root.classList.remove('theme-navy', 'theme-burgundy');
+        if (colorTheme === 'navy') root.classList.add('theme-navy');
+        if (colorTheme === 'burgundy') root.classList.add('theme-burgundy');
+
+        const themeSvg = App.darkMode ? ICONS.sun : ICONS.moon;
+        const coverIcon = document.getElementById('coverThemeIcon');
+        const libIcon = document.getElementById('libThemeIcon');
+        if (coverIcon) coverIcon.innerHTML = themeSvg;
+        if (libIcon) libIcon.innerHTML = themeSvg;
+      }
+
+      function toggleDarkMode() {
+        App.darkMode = !App.darkMode;
+        StorageDB.writeJSON(THEME_KEY, App.darkMode);
+        applyThemes();
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const styles = {
+          success: 'bg-emerald-900/95 border-emerald-400/60 text-emerald-50',
+          error: 'bg-red-900/95 border-red-400/60 text-red-50',
+          warn: 'bg-amber-900/95 border-amber-400/60 text-amber-50',
+          info: 'bg-slate-900/95 border-amber-300/45 text-slate-50'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto w-full px-4 py-2.5 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium text-center transition-all duration-300 animate-in ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => toast.remove(), 320);
+        }, 3200);
+      }
+
+      function showConfirm(title, message, onConfirm, okLabel = 'Ya, Teruskan', isDanger = true) {
+        document.getElementById('confirmTitle').textContent = title || 'Pengesahan';
+        document.getElementById('confirmMessage').textContent = message || '';
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.textContent = okLabel;
+        okBtn.className = isDanger
+          ? 'flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition'
+          : 'flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition';
+        App.confirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        App.confirmCallback = null;
+      }
+
+      /* ---------------------------------------------------------
+         6. PENJANA PDF CONTOH (SAH PDF-1.4, BOLEH ZOOM & CARI)
+         --------------------------------------------------------- */
+      const SamplePdfGenerator = {
+        asciiSafe(str) {
+          return String(str ?? '')
+            .replace(/[“”]/g, '"')
+            .replace(/[‘’]/g, "'")
+            .replace(/[–—]/g, '-')
+            .replace(/[•·]/g, '-')
+            .replace(/→/g, '->')
+            .replace(/←/g, '<-')
+            .replace(/…/g, '...')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^\x20-\x7E]/g, ' ');
+        },
+        esc(str) {
+          return this.asciiSafe(str)
+            .replace(/\\/g, '\\\\')
+            .replace(/\(/g, '\\(')
+            .replace(/\)/g, '\\)');
+        },
+        wrapLines(text, maxChars) {
+          const words = this.asciiSafe(text).trim().split(/\s+/).filter(Boolean);
+          const lines = [];
+          let cur = '';
+          words.forEach((w) => {
+            if (!cur) {
+              cur = w;
+            } else if ((cur + ' ' + w).length <= maxChars) {
+              cur += ' ' + w;
+            } else {
+              lines.push(cur);
+              cur = w;
+            }
+          });
+          if (cur) lines.push(cur);
+          return lines.length ? lines : [''];
+        },
+        buildPdfBytes(sec, cfg) {
+          const themeMap = {
+            emerald: [0.043, 0.231, 0.173],
+            navy: [0.059, 0.145, 0.267],
+            burgundy: [0.290, 0.082, 0.129]
+          };
+          const primary = themeMap[cfg.colorTheme] || themeMap.emerald;
+          const gold = [0.831, 0.686, 0.216];
+          const ink = [0.118, 0.161, 0.231];
+          const muted = [0.392, 0.455, 0.545];
+          const softBg = [0.973, 0.957, 0.922];
+          const border = [0.88, 0.84, 0.75];
+
+          const rgb = (arr) => arr.map((n) => n.toFixed(3)).join(' ');
+          const cmd = {
+            rect: (x, y, w, h, fill, stroke) => {
+              let s = '';
+              if (fill) s += `${rgb(fill)} rg `;
+              if (stroke) s += `${rgb(stroke)} RG 0.8 w `;
+              s += `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re ${fill && stroke ? 'B' : fill ? 'f' : 'S'}\n`;
+              return s;
+            },
+            line: (x1, y1, x2, y2, color, lw = 1) =>
+              `${rgb(color)} RG ${lw} w ${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y2.toFixed(1)} l S\n`,
+            text: (str, x, y, size = 11, font = 'F1', color = ink) =>
+              `BT /${font} ${size} Tf ${rgb(color)} rg 1 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)} Tm (${this.esc(str)}) Tj ET\n`
+          };
+
+          const year = cfg.year || '2027';
+          const school = cfg.schoolName || 'Sekolah Rendah Agama Tarbiyyah Islamiyah';
+          const code = sec.code || '01';
+          const category = sec.category || 'Pengurusan';
+
+          // Muka 1: Kulit Ringkasan Bahagian
+          let p1 = '';
+          p1 += cmd.rect(0, 700, 595, 142, primary, null);
+          p1 += cmd.rect(0, 694, 595, 6, gold, null);
+          p1 += cmd.text(school.toUpperCase(), 48, 798, 10, 'F2', [0.95, 0.89, 0.65]);
+          p1 += cmd.text(`BAB ${code}  |  ${category.toUpperCase()}  |  SESI ${year}`, 48, 776, 9, 'F1', [0.85, 0.90, 0.88]);
+          const titleLines = this.wrapLines(sec.title || 'Dokumen Pengurusan', 34).slice(0, 2);
+          let ty = 742;
+          titleLines.forEach((ln) => {
+            p1 += cmd.text(ln, 48, ty, 22, 'F2', [1, 1, 1]);
+            ty -= 26;
+          });
+
+          // Kotak notis contoh
+          p1 += cmd.rect(48, 592, 499, 72, softBg, gold);
+          p1 += cmd.text('DOKUMEN CONTOH (PRATONTON SEMENTARA)', 66, 642, 11, 'F2', primary);
+          this.wrapLines(
+            `Ini ialah fail PDF contoh terbina untuk menguji fungsi zoom jelas, mod pembentangan, dan carian kata kunci. Sila gantikan dengan fail PDF sebenar Canva anda melalui Panel Admin.`,
+            76
+          ).slice(0, 3).forEach((ln, idx) => {
+            p1 += cmd.text(ln, 66, 623 - idx * 14, 9.5, 'F1', muted);
+          });
+
+          // Ringkasan kandungan bahagian
+          p1 += cmd.text('Ringkasan & Skop Bahagian', 48, 558, 14, 'F2', primary);
+          p1 += cmd.line(48, 550, 547, 550, gold, 1.2);
+          let y = 528;
+          this.wrapLines(
+            sec.subtitle || 'Dokumen rasmi perancangan dan panduan pengurusan sekolah untuk sesi persekolahan ' + year + '.',
+            80
+          ).forEach((ln) => {
+            p1 += cmd.text(ln, 48, y, 11, 'F1', ink);
+            y -= 16;
+          });
+
+          y -= 12;
+          const highlights = [
+            ['Tajuk Rasmi', sec.title || '-'],
+            ['Kategori Utama', category],
+            ['Kod Bab / Seksyen', `BAB ${code}`],
+            ['Institusi', school],
+            ['Motto Sekolah', cfg.subtitle || 'Berilmu, Beramal, Berjihad'],
+            ['Sesi Persekolahan', year]
+          ];
+          highlights.forEach(([k, v], idx) => {
+            const rowY = y - idx * 32;
+            p1 += cmd.rect(48, rowY - 10, 499, 28, idx % 2 === 0 ? [0.985, 0.985, 0.98] : [1, 1, 1], border);
+            p1 += cmd.text(k, 62, rowY, 10, 'F2', primary);
+            p1 += cmd.text(this.wrapLines(v, 52)[0], 210, rowY, 10, 'F1', ink);
+          });
+
+          p1 += cmd.line(48, 58, 547, 58, border, 0.8);
+          p1 += cmd.text(`Buku Digital Pengurusan Takwim & Organisasi ${year} - ${school}`, 48, 42, 8.5, 'F3', muted);
+          p1 += cmd.text('Muka 1 / 2', 498, 42, 8.5, 'F2', primary);
+
+          // Muka 2: Jadual Contoh (boleh dicari dengan kata kunci: 2027, cuti, mesyuarat, guru, takwim)
+          let p2 = '';
+          p2 += cmd.rect(0, 772, 595, 70, primary, null);
+          p2 += cmd.rect(0, 768, 595, 4, gold, null);
+          p2 += cmd.text(`BAB ${code} - ${this.wrapLines(sec.title, 48)[0]}`, 48, 804, 14, 'F2', [1, 1, 1]);
+          p2 += cmd.text(`Lampiran Contoh & Senarai Semak Rujukan Guru Sesi ${year}`, 48, 785, 9.5, 'F1', [0.9, 0.88, 0.72]);
+
+          const tableRows = category.toLowerCase().includes('takwim')
+            ? [
+                ['30 Dis 2026', 'Mesyuarat Guru & Perancangan Takwim', 'Pentadbiran'],
+                ['Januari 2027', 'Permulaan Sesi Persekolahan Penggal 1', 'Semua Guru'],
+                ['Mac 2027', 'Cuti Penggal 1 & Semakan Kurikulum', 'Kurikulum'],
+                ['Mei 2027', 'Pentaksiran Pertengahan Tahun', 'Panitia'],
+                ['Ogos 2027', 'Sambutan Bulan Kebangsaan & Sukan', 'Kokurikulum'],
+                ['Oktober 2027', 'Peperiksaan Akhir Tahun & Hari Anugerah', 'Semua Unit'],
+                ['Disember 2027', 'Cuti Akhir Tahun & Laporan Tahunan', 'Pentadbiran']
+              ]
+            : category.toLowerCase().includes('organisasi')
+            ? [
+                ['Guru Besar', 'Pengerusi Induk Pengurusan Sekolah', 'Pengurusan Tertinggi'],
+                ['GPK Pentadbiran', 'Penyelaras Kurikulum & Jadual Waktu', 'Kurikulum'],
+                ['GPK HEM', 'Penyelaras Disiplin, SPBT & Kebajikan', 'HEM'],
+                ['GPK Kokurikulum', 'Penyelaras Sukan, Kelab & Beruniform', 'Kokurikulum'],
+                ['Setiausaha', 'Dokumentasi Mesyuarat & Fail Rasmi', 'Pentadbiran'],
+                ['Ketua Panitia', 'Pengurusan Mata Pelajaran & PBD', 'Akademik'],
+                ['Guru Kelas', 'Kehadiran, Rekod & Hubungan Waris', 'Operasi']
+              ]
+            : [
+                ['Perkara 1', `Semakan awal sasaran unit ${category} bagi sesi ${year}`, 'Selesai'],
+                ['Perkara 2', 'Agihan tugas guru dan jadual pelaksanaan mesyuarat', 'Dalam Proses'],
+                ['Perkara 3', 'Penyelarasan tarikh program dengan Takwim Sekolah 2027', 'Tindakan'],
+                ['Perkara 4', 'Semakan ejaan nama guru dan jawatankuasa berkaitan', 'Penting'],
+                ['Perkara 5', 'Pengesahan pindaan selepas mesyuarat guru', 'Menunggu'],
+                ['Perkara 6', 'Muat naik versi PDF rasmi melalui Panel Admin', 'Admin'],
+                ['Perkara 7', 'Makluman cetakan buku pengurusan fizikal', 'Susulan']
+              ];
+
+          p2 += cmd.text('Jadual Rujukan Contoh (Cuba Cari Kata Kunci di Bar Atas)', 48, 730, 12, 'F2', primary);
+          p2 += cmd.rect(48, 694, 499, 26, primary, null);
+          p2 += cmd.text('ITEM / TARIKH', 60, 703, 9.5, 'F2', [1, 1, 1]);
+          p2 += cmd.text('PERKARA / KETERANGAN', 165, 703, 9.5, 'F2', [1, 1, 1]);
+          p2 += cmd.text('UNIT / STATUS', 435, 703, 9.5, 'F2', [1, 1, 1]);
+
+          tableRows.forEach((row, idx) => {
+            const ry = 660 - idx * 34;
+            p2 += cmd.rect(48, ry - 4, 499, 32, idx % 2 === 0 ? softBg : [1, 1, 1], border);
+            p2 += cmd.text(row[0], 60, ry + 8, 9.5, 'F2', primary);
+            p2 += cmd.text(row[1], 165, ry + 8, 9.2, 'F1', ink);
+            p2 += cmd.text(row[2], 435, ry + 8, 9, 'F2', muted);
+          });
+
+          // Kotak tip carian
+          p2 += cmd.rect(48, 355, 499, 70, softBg, border);
+          p2 += cmd.text('Cara Menggantikan PDF Contoh Ini:', 64, 403, 10.5, 'F2', primary);
+          p2 += cmd.text('1. Klik butang Admin dan masukkan kata laluan pentadbir.', 64, 386, 9.5, 'F1', ink);
+          p2 += cmd.text('2. Klik Sunting pada bahagian ini, kemudian pilih Muat Naik PDF, Pautan Fail atau Google Drive.', 64, 370, 9.5, 'F1', ink);
+
+          p2 += cmd.text('Nota: Eksport fail Canva sebagai PDF Standard (jangan aktifkan Flatten PDF) supaya teks boleh dicari.', 48, 320, 9.5, 'F3', muted);
+
+          p2 += cmd.line(48, 58, 547, 58, border, 0.8);
+          p2 += cmd.text(`Buku Digital Pengurusan Takwim & Organisasi ${year} - ${school}`, 48, 42, 8.5, 'F3', muted);
+          p2 += cmd.text('Muka 2 / 2', 498, 42, 8.5, 'F2', primary);
+
+          const pages = [p1, p2];
+          const encoder = new TextEncoder();
+          const chunks = [];
+          const offsets = [0];
+          let byteLen = 0;
+
+          const push = (str) => {
+            const bytes = encoder.encode(str);
+            chunks.push(bytes);
+            byteLen += bytes.length;
+          };
+          const writeObj = (id, body) => {
+            offsets[id] = byteLen;
+            push(`${id} 0 obj\n${body}\nendobj\n`);
+          };
+
+          push('%PDF-1.4\n');
+          const kidRefs = pages.map((_, i) => `${7 + i * 2} 0 R`).join(' ');
+          writeObj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+          writeObj(2, `<< /Type /Pages /Kids [ ${kidRefs} ] /Count ${pages.length} >>`);
+          writeObj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+          writeObj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+          writeObj(5, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>');
+
+          pages.forEach((streamStr, i) => {
+            const contentId = 6 + i * 2;
+            const pageId = 7 + i * 2;
+            const streamLen = encoder.encode(streamStr).length;
+            writeObj(contentId, `<< /Length ${streamLen} >>\nstream\n${streamStr}\nendstream`);
+            writeObj(
+              pageId,
+              `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${contentId} 0 R >>`
+            );
+          });
+
+          const totalObjs = 5 + pages.length * 2;
+          const xrefOffset = byteLen;
+          push(`xref\n0 ${totalObjs + 1}\n`);
+          push('0000000000 65535 f \n');
+          for (let i = 1; i <= totalObjs; i++) {
+            push(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+          }
+          push(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+
+          const output = new Uint8Array(byteLen);
+          let pos = 0;
+          chunks.forEach((chunk) => {
+            output.set(chunk, pos);
+            pos += chunk.length;
+          });
+          return output;
+        }
+      };
+
+      /* ---------------------------------------------------------
+         7. PAPARAN KULIT BUKU & PERPUSTAKAAN (COVER & LIBRARY)
+         --------------------------------------------------------- */
+      function renderCover() {
+        const cfg = App.state.config;
+        document.getElementById('coverTitle').textContent = cfg.title;
+        document.getElementById('coverSchool').textContent = cfg.schoolName;
+        document.getElementById('coverYear').textContent = cfg.year;
+        document.getElementById('coverSubtitle').textContent = cfg.subtitle;
+
+        const logoWrap = document.getElementById('coverLogoWrap');
+        if (cfg.logoUrl && cfg.logoUrl.trim()) {
+          logoWrap.innerHTML = `<img src="${escapeHtml(cfg.logoUrl)}" alt="Logo Sekolah" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.parentElement.innerHTML = window.__fallbackEmblem;" />`;
+          window.__fallbackEmblem = OFFICIAL_EMBLEM_SVG;
+        } else {
+          logoWrap.innerHTML = OFFICIAL_EMBLEM_SVG;
+        }
+
+        document.title = `${cfg.title} ${cfg.year} — ${cfg.schoolName}`;
+      }
+
+      function getSourceMeta(sec) {
+        if (sec.sourceType === 'upload') {
+          return { label: 'PDF Lokal', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 border-emerald-300/70' };
+        }
+        if (sec.sourceType === 'url' && sec.pdfUrl) {
+          return { label: 'PDF Rasmi', cls: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200 border-blue-300/70' };
+        }
+        if (sec.sourceType === 'gdrive' && sec.gdriveUrl) {
+          return { label: 'G-Drive', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 border-amber-300/70' };
+        }
+        return { label: 'Contoh PDF', cls: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 border-slate-300/70' };
+      }
+
+      function renderLibrary() {
+        const cfg = App.state.config;
+        const headerBaseTitle = cfg.title || 'Buku Digital Pengurusan Takwim dan Organisasi';
+        const headerYear = cfg.year || '2027';
+        const fullHeaderTitle = headerBaseTitle.includes(headerYear)
+          ? headerBaseTitle
+          : `${headerBaseTitle} ${headerYear}`.trim();
+        document.getElementById('headerTitle').textContent = fullHeaderTitle;
+        document.getElementById('headerSchool').textContent = cfg.schoolName;
+        document.getElementById('libFooterText').textContent = `© ${headerYear} ${cfg.schoolName} • ${headerBaseTitle}`;
+
+        // Admin visual indicators
+        document.getElementById('libAdminLabel').textContent = App.isAdmin ? 'Admin Aktif' : 'Admin';
+        document.getElementById('libAdminIcon').innerHTML = App.isAdmin ? ICONS.unlock : ICONS.lock;
+        document.getElementById('adminActiveBanner').classList.toggle('hidden', !App.isAdmin);
+
+        // Senarai bahagian aktif mengikut peranan (Admin / Guru)
+        const allForStats = App.isAdmin ? App.state.sections : App.state.sections.filter((s) => s.visible !== false);
+
+        // Category filter pills
+        const cats = ['Semua'];
+        allForStats.forEach((s) => {
+          if (s.category && !cats.includes(s.category)) cats.push(s.category);
+        });
+        if (!cats.includes(App.libCategory)) App.libCategory = 'Semua';
+
+        const filterBar = document.getElementById('categoryFilterBar');
+        filterBar.innerHTML = cats.map((cat) => {
+          const active = cat === App.libCategory;
+          return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+            active
+              ? 'text-white border-transparent shadow-sm'
+              : 'hover:border-amber-400/70 opacity-85'
+          }" style="${active ? 'background: var(--brand-deep);' : 'background-color: var(--paper-card); border-color: var(--paper-border);'}">${escapeHtml(cat)}</button>`;
+        }).join('');
+
+        filterBar.querySelectorAll('.cat-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            App.libCategory = btn.dataset.cat;
+            renderLibrary();
+          });
+        });
+
+        // View toggle styling
+        const gridBtn = document.getElementById('viewGridBtn');
+        const listBtn = document.getElementById('viewListBtn');
+        gridBtn.className = `p-2 rounded-lg transition ${App.libLayout === 'grid' ? 'bg-amber-400/25 text-amber-800 dark:text-amber-200' : 'opacity-60 hover:opacity-100'}`;
+        listBtn.className = `p-2 rounded-lg transition ${App.libLayout === 'list' ? 'bg-amber-400/25 text-amber-800 dark:text-amber-200' : 'opacity-60 hover:opacity-100'}`;
+
+        // Filter & sort sections
+        const q = App.libSearch.trim().toLowerCase();
+        let list = allForStats.filter((sec) => {
+          const catMatch = App.libCategory === 'Semua' || sec.category === App.libCategory;
+          const qMatch = !q ||
+            (sec.title || '').toLowerCase().includes(q) ||
+            (sec.subtitle || '').toLowerCase().includes(q) ||
+            (sec.category || '').toLowerCase().includes(q) ||
+            (sec.code || '').toLowerCase().includes(q);
+          return catMatch && qMatch;
+        });
+
+        if (App.libSort === 'az') {
+          list = [...list].sort((a, b) => a.title.localeCompare(b.title, 'ms'));
+        } else if (App.libSort === 'za') {
+          list = [...list].sort((a, b) => b.title.localeCompare(a.title, 'ms'));
+        }
+
+        const container = document.getElementById('chaptersContainer');
+        const emptyState = document.getElementById('emptyChaptersState');
+
+        if (list.length === 0) {
+          container.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        if (App.libLayout === 'grid') {
+          container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5';
+          container.innerHTML = list.map((sec, i) => {
+            const c = BADGE_COLORS[sec.color] || BADGE_COLORS.emerald;
+            const src = getSourceMeta(sec);
+            const hasNote = !!(App.notes.sections && App.notes.sections[sec.id] && App.notes.sections[sec.id].trim());
+            return `
+              <article class="chapter-card rounded-2xl p-4 sm:p-5 flex flex-col cursor-pointer animate-in ${sec.visible === false ? 'opacity-65 border-dashed' : ''}" data-open-sec="${escapeHtml(sec.id)}" style="animation-delay:${Math.min(i * 30, 180)}ms;">
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${c.bg} ${c.text} ${c.border}">
+                      ${ICONS[sec.icon] || ICONS.book}
+                    </div>
+                    <div>
+                      <span class="text-[10px] font-bold uppercase tracking-widest opacity-60 block">${escapeHtml(sec.category || 'Umum')}</span>
+                      <span class="text-xs font-extrabold" style="color: var(--brand-accent-dark);">BAB ${escapeHtml(sec.code || String(i + 1).padStart(2, '0'))}</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${src.cls}">${src.label}</span>
+                    ${sec.visible === false ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">Draf</span>' : ''}
+                  </div>
+                </div>
+
+                <h3 class="font-serif font-bold text-base sm:text-lg leading-snug mb-1.5">${escapeHtml(sec.title)}</h3>
+                <p class="text-xs opacity-75 leading-relaxed mb-4 line-clamp-2 flex-1">${escapeHtml(sec.subtitle || 'Klik untuk membuka paparan PDF lengkap.')}</p>
+
+                <div class="pt-3 border-t flex items-center justify-between gap-2" style="border-color: var(--paper-border);">
+                  <div class="flex items-center gap-2 text-[11px] font-semibold" style="color: var(--brand-deep);">
+                    <span class="dark:text-amber-300 inline-flex items-center gap-1">
+                      ${ICONS.bookOpen}
+                      <span>Buka PDF</span>
+                    </span>
+                    ${hasNote ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-[10px]">Ada Nota</span>' : ''}
+                  </div>
+                  ${App.isAdmin ? `
+                    <button type="button" data-quick-edit="${escapeHtml(sec.id)}" class="p-1.5 rounded-lg border hover:bg-amber-50 dark:hover:bg-slate-800 transition" title="Sunting Bahagian" style="border-color: var(--paper-border);">
+                      ${ICONS.edit}
+                    </button>
+                  ` : `<span class="opacity-45">${ICONS.arrowRight}</span>`}
+                </div>
+              </article>
+            `;
+          }).join('');
+        } else {
+          container.className = 'flex flex-col gap-2.5';
+          container.innerHTML = list.map((sec, i) => {
+            const c = BADGE_COLORS[sec.color] || BADGE_COLORS.emerald;
+            const src = getSourceMeta(sec);
+            return `
+              <article class="chapter-card rounded-xl p-3 sm:p-4 flex items-center gap-3 cursor-pointer ${sec.visible === false ? 'opacity-65 border-dashed' : ''}" data-open-sec="${escapeHtml(sec.id)}">
+                <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${c.bg} ${c.text} ${c.border}">
+                  ${ICONS[sec.icon] || ICONS.book}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                    <span class="text-[10px] font-extrabold" style="color: var(--brand-accent-dark);">BAB ${escapeHtml(sec.code || String(i + 1).padStart(2, '0'))}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${src.cls}">${src.label}</span>
+                    ${sec.visible === false ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">Draf</span>' : ''}
+                  </div>
+                  <h3 class="font-serif font-bold text-sm sm:text-base truncate">${escapeHtml(sec.title)}</h3>
+                  <p class="text-xs opacity-70 truncate">${escapeHtml(sec.subtitle || '')}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${App.isAdmin ? `
+                    <button type="button" data-quick-edit="${escapeHtml(sec.id)}" class="p-2 rounded-lg border hover:bg-amber-50 dark:hover:bg-slate-800 transition" title="Sunting Bahagian" style="border-color: var(--paper-border);">
+                      ${ICONS.edit}
+                    </button>
+                  ` : ''}
+                  <span class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white hidden sm:inline-flex" style="background: var(--brand-deep);">Buka</span>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+
+        container.querySelectorAll('[data-open-sec]').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            const editBtn = e.target.closest('[data-quick-edit]');
+            if (editBtn) {
+              e.stopPropagation();
+              AdminPanel.openSectionModal(editBtn.dataset.quickEdit);
+              return;
+            }
+            PdfViewer.open(card.dataset.openSec);
+          });
+        });
+      }
+
+      function switchToLibrary(animateFromCover = false) {
+        if (animateFromCover) {
+          const mock = document.getElementById('bookMockup');
+          mock.classList.add('opening');
+          setTimeout(() => {
+            document.getElementById('coverView').classList.add('hidden');
+            mock.classList.remove('opening');
+            document.getElementById('libraryView').classList.remove('hidden');
+            App.currentView = 'library';
+            renderLibrary();
+            window.scrollTo({ top: 0 });
+          }, 420);
+        } else {
+          document.getElementById('coverView').classList.add('hidden');
+          document.getElementById('libraryView').classList.remove('hidden');
+          App.currentView = 'library';
+          renderLibrary();
+        }
+      }
+
+      function switchToCover() {
+        document.getElementById('libraryView').classList.add('hidden');
+        document.getElementById('coverView').classList.remove('hidden');
+        App.currentView = 'cover';
+        renderCover();
+        window.scrollTo({ top: 0 });
+      }
+
+      /* ---------------------------------------------------------
+         8. PEMBACA & PEMBENTANGAN PDF (PDF.JS + SEARCH + LASER)
+         --------------------------------------------------------- */
+      const PdfViewer = {
+        pdfDoc: null,
+        currentSection: null,
+        currentDownloadBlobUrl: null,
+        currentDownloadName: 'dokumen.pdf',
+        currentPage: 1,
+        totalPages: 0,
+        scale: 1.0,
+        fitMode: 'width', // 'width' | 'page' | 'manual'
+        viewMode: 'continuous', // 'continuous' | 'single'
+        pageContainers: [],
+        renderedPages: new Set(),
+        textCache: new Map(),
+        matches: [],
+        activeMatchIdx: -1,
+        lastQuery: '',
+        observer: null,
+        laserActive: false,
+        thumbVisible: false,
+        resizeTimer: null,
+        searchTimer: null,
+        touchStartX: 0,
+        touchStartY: 0,
+
+        ensureWorker() {
+          if (window.pdfjsLib && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          }
+        },
+
+        async open(sectionId) {
+          const sec = App.state.sections.find((s) => s.id === sectionId);
+          if (!sec) return;
+
+          App.activeSectionId = sectionId;
+          this.currentSection = sec;
+          this.resetViewerState();
+
+          document.getElementById('viewerView').classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          document.getElementById('viewerTitle').textContent = `${sec.code ? 'BAB ' + sec.code + ' • ' : ''}${sec.title}`;
+          document.getElementById('viewerSubtitle').textContent = sec.subtitle || sec.category || 'Dokumen Pengurusan 2027';
+
+          // Google Drive Embed Fallback
+          if (sec.sourceType === 'gdrive' && sec.gdriveUrl) {
+            const fileId = extractGdriveId(sec.gdriveUrl);
+            if (!fileId) {
+              this.showError('Pautan Google Drive tidak sah. Pastikan formatnya mengandungi "/file/d/ID_FAIL/view".', sec.gdriveUrl);
+              return;
+            }
+            document.getElementById('pdfToolbar').classList.add('hidden');
+            document.getElementById('pdfPagesWrapper').classList.add('hidden');
+            document.getElementById('gdriveWrapper').classList.remove('hidden');
+            document.getElementById('gdriveIframe').src = `https://drive.google.com/file/d/${fileId}/preview`;
+            document.getElementById('gdriveDirectLink').href = sec.gdriveUrl;
+            this.currentDownloadName = (sec.title || 'dokumen') + '.pdf';
+            this.currentDownloadBlobUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
+            document.getElementById('viewerSubtitle').textContent = 'Mod Google Drive Embed';
+            return;
+          }
+
+          document.getElementById('pdfToolbar').classList.remove('hidden');
+          document.getElementById('gdriveWrapper').classList.add('hidden');
+          document.getElementById('pdfPagesWrapper').classList.remove('hidden');
+          this.showLoading(true, 'Menyediakan pemapar PDF beresolusi tinggi...');
+
+          // Tunggu sebentar jika CDN PDF.js masih dimuat turun
+          let attempts = 0;
+          while (!window.pdfjsLib && attempts < 20) {
+            await new Promise((r) => setTimeout(r, 150));
+            attempts++;
+          }
+          if (!window.pdfjsLib) {
+            this.showLoading(false);
+            this.showError('Pustaka PDF.js gagal dimuatkan (mungkin capaian internet terputus). Anda masih boleh memuat turun fail jika tersedia.', sec.pdfUrl || '');
+            return;
+          }
+          this.ensureWorker();
+
+          try {
+            let task = null;
+            if (sec.sourceType === 'upload') {
+              const rec = await StorageDB.getFile(sec.id);
+              if (!rec || !rec.blob) {
+                throw new Error('Fail PDF muat naik tidak ditemui pada peranti ini (mungkin dimuat naik dari peranti lain). Gunakan "Pautan PDF / GitHub" untuk perkongsian semua peranti.');
+              }
+              const arrBuf = await rec.blob.arrayBuffer();
+              this.currentDownloadBlobUrl = URL.createObjectURL(rec.blob);
+              this.currentDownloadName = rec.fileName || `${sec.title}.pdf`;
+              task = window.pdfjsLib.getDocument({ data: new Uint8Array(arrBuf) });
+              document.getElementById('viewerSubtitle').textContent = `${rec.fileName} • ${formatBytes(rec.size)}`;
+            } else if (sec.sourceType === 'url' && sec.pdfUrl) {
+              this.currentDownloadBlobUrl = sec.pdfUrl;
+              this.currentDownloadName = sec.pdfUrl.split('/').pop() || `${sec.title}.pdf`;
+              task = window.pdfjsLib.getDocument({ url: sec.pdfUrl, withCredentials: false });
+              document.getElementById('viewerSubtitle').textContent = 'Fail PDF Rasmi';
+            } else {
+              // Jana PDF contoh sebenar yang boleh dizoom & dicari kata kunci
+              const bytes = SamplePdfGenerator.buildPdfBytes(sec, App.state.config);
+              const blob = new Blob([bytes], { type: 'application/pdf' });
+              this.currentDownloadBlobUrl = URL.createObjectURL(blob);
+              this.currentDownloadName = `CONTOH-${sec.code || '00'}-${sec.title.replace(/\s+/g, '-')}.pdf`;
+              task = window.pdfjsLib.getDocument({ data: bytes });
+              document.getElementById('viewerSubtitle').textContent = 'CONTOH PDF (Ganti di Panel Admin)';
+            }
+
+            this.pdfDoc = await task.promise;
+            this.totalPages = this.pdfDoc.numPages;
+            this.currentPage = 1;
+            document.getElementById('pageCountLabel').textContent = this.totalPages;
+            document.getElementById('pageInput').max = this.totalPages;
+            document.getElementById('pageInput').value = 1;
+
+            this.showLoading(false);
+            this.updateModeButtons();
+            await this.recomputeFitScale();
+            this.buildPageLayout();
+            this.updateNavButtons();
+          } catch (err) {
+            this.showLoading(false);
+            this.showError(err?.message || 'Gagal membuka fail PDF. Pastikan pautan fail sah dan membenarkan akses (CORS).', sec.pdfUrl || '');
+          }
+        },
+
+        resetViewerState() {
+          if (this.observer) {
+            this.observer.disconnect();
+            this.observer = null;
+          }
+          if (this.currentDownloadBlobUrl && this.currentDownloadBlobUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(this.currentDownloadBlobUrl);
+          }
+          this.currentDownloadBlobUrl = null;
+          this.pdfDoc = null;
+          this.totalPages = 0;
+          this.currentPage = 1;
+          this.pageContainers = [];
+          this.renderedPages.clear();
+          this.textCache.clear();
+          this.matches = [];
+          this.activeMatchIdx = -1;
+          this.lastQuery = '';
+          this.fitMode = 'width';
+          this.viewMode = window.innerWidth < 768 ? 'continuous' : 'single';
+          document.getElementById('pdfSearchInput').value = '';
+          document.getElementById('pdfSearchCount').textContent = '';
+          document.getElementById('searchResultsDropdown').classList.add('hidden');
+          document.getElementById('searchListToggleBtn').classList.add('hidden');
+          document.getElementById('pdfPagesWrapper').innerHTML = '';
+          document.getElementById('thumbSidebar').innerHTML = '';
+          document.getElementById('thumbSidebar').classList.add('hidden');
+          this.thumbVisible = false;
+          document.getElementById('gdriveIframe').src = 'about:blank';
+          document.getElementById('pdfErrorState').classList.add('hidden');
+          this.setLaserMode(false);
+        },
+
+        close() {
+          this.resetViewerState();
+          document.getElementById('viewerView').classList.add('hidden');
+          document.body.style.overflow = '';
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+          }
+          renderLibrary();
+        },
+
+        showLoading(show, hint) {
+          const el = document.getElementById('pdfLoadingState');
+          el.classList.toggle('hidden', !show);
+          el.classList.toggle('flex', show);
+          if (hint) document.getElementById('pdfLoadingHint').textContent = hint;
+        },
+
+        showError(msg, externalUrl) {
+          const errBox = document.getElementById('pdfErrorState');
+          errBox.classList.remove('hidden');
+          document.getElementById('pdfErrorMessage').textContent = msg;
+          const ext = document.getElementById('pdfOpenExternalLink');
+          if (externalUrl) {
+            ext.href = externalUrl;
+            ext.classList.remove('hidden');
+          } else {
+            ext.classList.add('hidden');
+          }
+          document.getElementById('pdfErrorEditBtn').classList.toggle('hidden', !App.isAdmin);
+        },
+
+        async recomputeFitScale() {
+          if (!this.pdfDoc) return;
+          const page = await this.pdfDoc.getPage(this.currentPage || 1);
+          const unscaled = page.getViewport({ scale: 1 });
+          const stage = document.getElementById('pdfStage');
+          const availW = Math.max(260, stage.clientWidth - (window.innerWidth < 640 ? 24 : 56));
+          const availH = Math.max(300, stage.clientHeight - 52);
+
+          if (this.fitMode === 'width') {
+            this.scale = Math.min(2.6, Math.max(0.45, availW / unscaled.width));
+          } else if (this.fitMode === 'page') {
+            this.scale = Math.min(2.6, Math.max(0.4, Math.min(availW / unscaled.width, availH / unscaled.height)));
+          }
+          document.getElementById('zoomPercentLabel').textContent = Math.round(this.scale * 100) + '%';
+        },
+
+        updateModeButtons() {
+          const contBtn = document.getElementById('modeContinuousBtn');
+          const singleBtn = document.getElementById('modeSingleBtn');
+          const mobileBtn = document.getElementById('mobileModeToggleBtn');
+          const floatNav = document.getElementById('singleModeFloatNav');
+
+          if (this.viewMode === 'continuous') {
+            contBtn.className = 'px-2.5 py-1 rounded-md bg-amber-400 text-slate-900 font-bold transition';
+            singleBtn.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition';
+            mobileBtn.textContent = 'Mod: Semua';
+            floatNav.classList.add('hidden');
+          } else {
+            singleBtn.className = 'px-2.5 py-1 rounded-md bg-amber-400 text-slate-900 font-bold transition';
+            contBtn.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition';
+            mobileBtn.textContent = 'Mod: 1 Muka';
+            floatNav.classList.toggle('hidden', this.totalPages <= 1);
+          }
+        },
+
+        buildPageLayout() {
+          if (!this.pdfDoc) return;
+          if (this.observer) {
+            this.observer.disconnect();
+            this.observer = null;
+          }
+          const wrapper = document.getElementById('pdfPagesWrapper');
+          wrapper.innerHTML = '';
+          this.pageContainers = [];
+          this.renderedPages.clear();
+
+          const pagesToBuild = this.viewMode === 'single'
+            ? [this.currentPage]
+            : Array.from({ length: this.totalPages }, (_, i) => i + 1);
+
+          pagesToBuild.forEach((pNum) => {
+            const shell = document.createElement('div');
+            shell.className = 'pdf-page-shell flex items-center justify-center bg-white';
+            shell.dataset.page = String(pNum);
+            shell.style.minHeight = '320px';
+            shell.style.width = '100%';
+            shell.style.maxWidth = '960px';
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'block';
+            const hl = document.createElement('div');
+            hl.className = 'pdf-highlight-layer';
+
+            shell.appendChild(canvas);
+            shell.appendChild(hl);
+            wrapper.appendChild(shell);
+            this.pageContainers.push({ pageNum: pNum, shell, canvas, hl });
+          });
+
+          if (this.viewMode === 'single') {
+            this.renderPage(this.currentPage);
+          } else {
+            const stage = document.getElementById('pdfStage');
+            this.observer = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  const pNum = parseInt(entry.target.dataset.page, 10);
+                  this.renderPage(pNum);
+                  this.currentPage = pNum;
+                  document.getElementById('pageInput').value = pNum;
+                  this.updateNavButtons();
+                }
+              });
+            }, { root: stage, rootMargin: '500px 0px', threshold: 0.05 });
+
+            this.pageContainers.forEach((pc) => this.observer.observe(pc.shell));
+          }
+        },
+
+        async renderPage(pNum) {
+          if (!this.pdfDoc || this.renderedPages.has(pNum)) return;
+          const entry = this.pageContainers.find((c) => c.pageNum === pNum);
+          if (!entry) return;
+          this.renderedPages.add(pNum);
+
+          try {
+            const page = await this.pdfDoc.getPage(pNum);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            const viewport = page.getViewport({ scale: this.scale });
+            const canvas = entry.canvas;
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = Math.floor(viewport.width * dpr);
+            canvas.height = Math.floor(viewport.height * dpr);
+            canvas.style.width = `${Math.floor(viewport.width)}px`;
+            canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+            entry.shell.style.width = `${Math.floor(viewport.width)}px`;
+            entry.shell.style.maxWidth = 'none';
+            entry.shell.style.height = `${Math.floor(viewport.height)}px`;
+            entry.shell.style.minHeight = '0';
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, viewport.width, viewport.height);
+
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            this.applyHighlightsToPage(pNum, viewport, entry.hl);
+          } catch (err) {
+            this.renderedPages.delete(pNum);
+          }
+        },
+
+        async getPageTextItems(pNum) {
+          if (this.textCache.has(pNum)) return this.textCache.get(pNum);
+          const page = await this.pdfDoc.getPage(pNum);
+          const content = await page.getTextContent();
+          this.textCache.set(pNum, content.items || []);
+          return content.items || [];
+        },
+
+        async applyHighlightsToPage(pNum, viewport, layer) {
+          layer.innerHTML = '';
+          const query = this.lastQuery.trim().toLowerCase();
+          if (!query) return;
+
+          const items = await this.getPageTextItems(pNum);
+          let localIdx = 0;
+
+          items.forEach((item) => {
+            if (!item.str) return;
+            const lower = item.str.toLowerCase();
+            let pos = lower.indexOf(query);
+            while (pos !== -1) {
+              const globalMatch = this.matches.find(
+                (m) => m.pageNum === pNum && m.matchInPage === localIdx
+              );
+              const isActive = globalMatch && this.matches[this.activeMatchIdx] === globalMatch;
+
+              const tx = window.pdfjsLib.Util.transform(viewport.transform, item.transform);
+              const fontHeight = Math.max(10, Math.hypot(tx[2], tx[3]));
+              const totalWidth = (item.width || 0) * viewport.scale;
+              const charLen = item.str.length || 1;
+              const xStart = tx[4] + (pos / charLen) * totalWidth;
+              const hitW = Math.max(8, (query.length / charLen) * totalWidth);
+              const top = tx[5] - fontHeight * 0.92;
+
+              const mark = document.createElement('div');
+              mark.className = isActive ? 'pdf-hit pdf-hit-active' : 'pdf-hit';
+              mark.style.left = `${xStart}px`;
+              mark.style.top = `${top}px`;
+              mark.style.width = `${hitW}px`;
+              mark.style.height = `${fontHeight * 1.15}px`;
+              layer.appendChild(mark);
+
+              if (isActive && this.viewMode === 'continuous') {
+                mark.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+              }
+              localIdx++;
+              pos = lower.indexOf(query, pos + query.length);
+            }
+          });
+        },
+
+        async refreshAllHighlights() {
+          for (const pc of this.pageContainers) {
+            if (this.renderedPages.has(pc.pageNum)) {
+              const page = await this.pdfDoc.getPage(pc.pageNum);
+              const viewport = page.getViewport({ scale: this.scale });
+              await this.applyHighlightsToPage(pc.pageNum, viewport, pc.hl);
+            }
+          }
+        },
+
+        async runSearch(rawQuery) {
+          const query = rawQuery.trim();
+          this.lastQuery = query;
+          this.matches = [];
+          this.activeMatchIdx = -1;
+
+          const countEl = document.getElementById('pdfSearchCount');
+          const listBtn = document.getElementById('searchListToggleBtn');
+          const drop = document.getElementById('searchResultsDropdown');
+
+          if (!query || !this.pdfDoc) {
+            countEl.textContent = '';
+            listBtn.classList.add('hidden');
+            drop.classList.add('hidden');
+            await this.refreshAllHighlights();
+            return;
+          }
+
+          countEl.textContent = '...';
+          const lowerQ = query.toLowerCase();
+
+          for (let p = 1; p <= this.totalPages; p++) {
+            const items = await this.getPageTextItems(p);
+            const joined = items.map((it) => it.str).join(' ');
+            let matchInPage = 0;
+
+            items.forEach((item) => {
+              if (!item.str) return;
+              const low = item.str.toLowerCase();
+              let pos = low.indexOf(lowerQ);
+              while (pos !== -1) {
+                const start = Math.max(0, pos - 24);
+                const end = Math.min(item.str.length, pos + query.length + 28);
+                const snippet = (start > 0 ? '...' : '') + item.str.slice(start, end) + (end < item.str.length ? '...' : '');
+                this.matches.push({ pageNum: p, matchInPage, snippet: snippet || joined.slice(0, 70) });
+                matchInPage++;
+                pos = low.indexOf(lowerQ, pos + lowerQ.length);
+              }
+            });
+          }
+
+          if (this.matches.length === 0) {
+            countEl.textContent = '0';
+            listBtn.classList.add('hidden');
+            drop.classList.add('hidden');
+            showToast(`Tiada padanan untuk "${query}" dalam PDF ini.`, 'info');
+            await this.refreshAllHighlights();
+            return;
+          }
+
+          this.activeMatchIdx = 0;
+          listBtn.classList.remove('hidden');
+          this.renderSearchDropdown(query);
+          await this.jumpToMatch(0);
+        },
+
+        renderSearchDropdown(query) {
+          const drop = document.getElementById('searchResultsDropdown');
+          const safeQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const rx = new RegExp(`(${safeQ})`, 'gi');
+          drop.innerHTML = this.matches.map((m, idx) => {
+            const active = idx === this.activeMatchIdx;
+            const highlighted = escapeHtml(m.snippet).replace(rx, '<mark class="bg-amber-400 text-slate-900 rounded px-0.5">$1</mark>');
+            return `
+              <button type="button" data-match-idx="${idx}" class="w-full text-left px-3 py-2 rounded-lg text-xs transition ${active ? 'bg-amber-500/25 border border-amber-400/50' : 'hover:bg-white/10'}">
+                <span class="font-bold text-amber-300 mr-1.5">Muka ${m.pageNum}</span>
+                <span class="text-slate-200">${highlighted}</span>
+              </button>
+            `;
+          }).join('');
+          drop.querySelectorAll('[data-match-idx]').forEach((b) => {
+            b.addEventListener('click', () => {
+              this.jumpToMatch(parseInt(b.dataset.matchIdx, 10));
+              drop.classList.add('hidden');
+            });
+          });
+        },
+
+        async jumpToMatch(idx) {
+          if (this.matches.length === 0) return;
+          this.activeMatchIdx = (idx + this.matches.length) % this.matches.length;
+          document.getElementById('pdfSearchCount').textContent = `${this.activeMatchIdx + 1}/${this.matches.length}`;
+          const target = this.matches[this.activeMatchIdx];
+          await this.goToPage(target.pageNum);
+          await this.refreshAllHighlights();
+          this.renderSearchDropdown(this.lastQuery);
+        },
+
+        async goToPage(num) {
+          if (!this.pdfDoc) return;
+          const clamped = Math.max(1, Math.min(this.totalPages, num));
+          this.currentPage = clamped;
+          document.getElementById('pageInput').value = clamped;
+          this.updateNavButtons();
+
+          if (this.viewMode === 'single') {
+            this.buildPageLayout();
+            document.getElementById('pdfStage').scrollTop = 0;
+          } else {
+            const pc = this.pageContainers.find((c) => c.pageNum === clamped);
+            if (pc) {
+              pc.shell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              this.renderPage(clamped);
+            }
+          }
+          this.highlightActiveThumb();
+        },
+
+        updateNavButtons() {
+          document.getElementById('prevPageBtn').disabled = this.currentPage <= 1;
+          document.getElementById('nextPageBtn').disabled = this.currentPage >= this.totalPages;
+          document.getElementById('floatPrevBtn').disabled = this.currentPage <= 1;
+          document.getElementById('floatNextBtn').disabled = this.currentPage >= this.totalPages;
+          document.getElementById('floatPageLabel').textContent = `Muka ${this.currentPage} / ${this.totalPages}`;
+        },
+
+        async setZoom(newScale, mode = 'manual') {
+          if (!this.pdfDoc) return;
+          this.fitMode = mode;
+          if (mode !== 'manual') {
+            await this.recomputeFitScale();
+          } else {
+            this.scale = Math.min(3.2, Math.max(0.4, newScale));
+            document.getElementById('zoomPercentLabel').textContent = Math.round(this.scale * 100) + '%';
+          }
+          this.buildPageLayout();
+          if (this.viewMode === 'continuous') {
+            const pc = this.pageContainers.find((c) => c.pageNum === this.currentPage);
+            if (pc) pc.shell.scrollIntoView({ block: 'start' });
+          }
+        },
+
+        setViewMode(mode) {
+          if (this.viewMode === mode || !this.pdfDoc) return;
+          this.viewMode = mode;
+          this.updateModeButtons();
+          this.buildPageLayout();
+        },
+
+        setLaserMode(active) {
+          this.laserActive = active;
+          document.body.classList.toggle('laser-mode', active);
+          const btn = document.getElementById('laserToggleBtn');
+          btn.className = active
+            ? 'p-2 rounded-lg bg-red-600 text-white shadow-lg ring-2 ring-red-300 transition'
+            : 'p-2 rounded-lg bg-white/10 hover:bg-white/20 transition';
+          if (!active) document.getElementById('laserDot').style.display = 'none';
+        },
+
+        async toggleThumbs() {
+          const side = document.getElementById('thumbSidebar');
+          this.thumbVisible = !this.thumbVisible;
+          side.classList.toggle('hidden', !this.thumbVisible);
+          if (this.thumbVisible && side.childElementCount === 0 && this.pdfDoc) {
+            for (let p = 1; p <= this.totalPages; p++) {
+              const card = document.createElement('button');
+              card.type = 'button';
+              card.dataset.thumbPage = String(p);
+              card.className = 'w-full p-1.5 rounded-lg border-2 border-transparent hover:border-amber-400/60 bg-slate-900 transition text-center';
+              const c = document.createElement('canvas');
+              c.className = 'w-full rounded bg-white shadow';
+              const lbl = document.createElement('div');
+              lbl.className = 'text-[10px] font-semibold text-slate-300 mt-1';
+              lbl.textContent = `Muka ${p}`;
+              card.appendChild(c);
+              card.appendChild(lbl);
+              card.addEventListener('click', () => this.goToPage(p));
+              side.appendChild(card);
+
+              const page = await this.pdfDoc.getPage(p);
+              const vp = page.getViewport({ scale: 0.25 });
+              c.width = vp.width;
+              c.height = vp.height;
+              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            }
+            this.highlightActiveThumb();
+          }
+        },
+
+        highlightActiveThumb() {
+          document.querySelectorAll('[data-thumb-page]').forEach((el) => {
+            const p = parseInt(el.dataset.thumbPage, 10);
+            el.classList.toggle('border-amber-400', p === this.currentPage);
+            el.classList.toggle('border-transparent', p !== this.currentPage);
+          });
+        },
+
+        downloadCurrent() {
+          if (!this.currentDownloadBlobUrl) {
+            showToast('Tiada fail untuk dimuat turun.', 'warn');
+            return;
+          }
+          const a = document.createElement('a');
+          a.href = this.currentDownloadBlobUrl;
+          a.download = this.currentDownloadName;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Memulakan muat turun PDF...', 'success');
+        }
+      };
+
+      /* ---------------------------------------------------------
+         9. CATATAN MESYUARAT GURU (NOTES MANAGER)
+         --------------------------------------------------------- */
+      const NotesManager = {
+        load() {
+          App.notes = StorageDB.readJSON(NOTES_KEY, { general: '', sections: {} });
+          if (!App.notes || typeof App.notes !== 'object') {
+            App.notes = { general: '', sections: {} };
+          }
+          if (!App.notes.sections) App.notes.sections = {};
+        },
+        open(defaultTab) {
+          App.noteTab = defaultTab || (App.activeSectionId ? 'section' : 'general');
+          this.syncUI();
+          document.getElementById('notesOverlay').classList.remove('hidden');
+        },
+        close() {
+          document.getElementById('notesOverlay').classList.add('hidden');
+          if (App.currentView === 'library') renderLibrary();
+        },
+        syncUI() {
+          const genBtn = document.getElementById('noteTabGeneral');
+          const secBtn = document.getElementById('noteTabSection');
+          const hasActive = !!App.activeSectionId;
+          secBtn.disabled = !hasActive;
+          secBtn.classList.toggle('opacity-40', !hasActive);
+          if (!hasActive && App.noteTab === 'section') App.noteTab = 'general';
+
+          if (App.noteTab === 'general') {
+            genBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold text-white transition';
+            genBtn.style.background = 'var(--brand-deep)';
+            secBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold border transition';
+            secBtn.style.background = 'transparent';
+            secBtn.style.borderColor = 'var(--paper-border)';
+            document.getElementById('noteContextLabel').textContent = 'Catatan Umum — Mesyuarat Guru & Takwim 2027';
+            document.getElementById('noteTextarea').value = App.notes.general || '';
+          } else {
+            secBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-bold text-white transition';
+            secBtn.style.background = 'var(--brand-deep)';
+            genBtn.className = 'flex-1 py-2 px-3 rounded-lg text-xs font-semibold border transition';
+            genBtn.style.background = 'transparent';
+            genBtn.style.borderColor = 'var(--paper-border)';
+            const sec = App.state.sections.find((s) => s.id === App.activeSectionId);
+            document.getElementById('noteContextLabel').textContent = `Catatan Bahagian: ${sec ? sec.title : ''}`;
+            document.getElementById('noteTextarea').value = App.notes.sections[App.activeSectionId] || '';
+          }
+          document.getElementById('noteCharCount').textContent = document.getElementById('noteTextarea').value.length + ' aksara';
+        },
+        saveInput(val) {
+          if (App.noteTab === 'general') {
+            App.notes.general = val;
+          } else if (App.activeSectionId) {
+            App.notes.sections[App.activeSectionId] = val;
+          }
+          StorageDB.writeJSON(NOTES_KEY, App.notes);
+          document.getElementById('noteCharCount').textContent = val.length + ' aksara';
+          document.getElementById('noteSavedStatus').textContent = 'Tersimpan ✓';
+        },
+        compileAll() {
+          let text = `CATATAN PERIBADI — ${App.state.config.title} ${App.state.config.year}\n${App.state.config.schoolName}\n==================================================\n\n`;
+          text += `[CATATAN UMUM]\n${App.notes.general || '(Tiada catatan)'}\n\n`;
+          App.state.sections.forEach((s) => {
+            const n = App.notes.sections[s.id];
+            if (n && n.trim()) {
+              text += `[BAB ${s.code || ''} — ${s.title}]\n${n}\n\n`;
+            }
+          });
+          return text;
+        }
+      };
+
+      /* ---------------------------------------------------------
+         10. PANEL ADMIN (PASSWORD 24524, CRUD, SORT, DRAG-DROP, PDF)
+         --------------------------------------------------------- */
+      const AdminPanel = {
+        openGateOrPanel() {
+          if (App.isAdmin) {
+            this.openPanel();
+          } else {
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('passErrorMsg').classList.add('hidden');
+            document.getElementById('passwordModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+          }
+        },
+        verifyPassword(input) {
+          if (input === ADMIN_PASSCODE) {
+            App.isAdmin = true;
+            document.getElementById('passwordModal').classList.add('hidden');
+            showToast('Akses Pentadbir dibuka.', 'success');
+            if (App.currentView === 'library') renderLibrary();
+            this.openPanel();
+          } else {
+            const card = document.getElementById('passwordCard');
+            document.getElementById('passErrorMsg').classList.remove('hidden');
+            card.classList.remove('animate-shake');
+            void card.offsetWidth;
+            card.classList.add('animate-shake');
+          }
+        },
+        lock() {
+          App.isAdmin = false;
+          document.getElementById('adminModal').classList.add('hidden');
+          showToast('Panel Admin dikunci semula.', 'info');
+          renderLibrary();
+        },
+        openPanel(tab = 'sections') {
+          document.getElementById('adminModal').classList.remove('hidden');
+          this.switchTab(tab);
+        },
+        switchTab(tab) {
+          document.querySelectorAll('.admin-tab').forEach((btn) => {
+            const active = btn.dataset.adminTab === tab;
+            btn.className = `admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition whitespace-nowrap ${
+              active ? 'border-amber-500 text-amber-800 dark:text-amber-300' : 'border-transparent opacity-65 hover:opacity-100'
+            }`;
+          });
+          document.getElementById('adminTabSections').classList.toggle('hidden', tab !== 'sections');
+          document.getElementById('adminTabCover').classList.toggle('hidden', tab !== 'cover');
+          document.getElementById('adminTabBackup').classList.toggle('hidden', tab !== 'backup');
+
+          if (tab === 'sections') this.renderSectionsList();
+          if (tab === 'cover') this.loadCoverForm();
+          if (tab === 'backup') this.updateStorageLabel();
+        },
+        renderSectionsList() {
+          const box = document.getElementById('adminSectionsList');
+          if (App.state.sections.length === 0) {
+            box.innerHTML = `<div class="p-8 text-center rounded-2xl border border-dashed text-xs opacity-70" style="border-color: var(--paper-border);">Tiada bahagian lagi. Klik "Tambah Bahagian".</div>`;
+            return;
+          }
+
+          box.innerHTML = App.state.sections.map((sec, idx) => {
+            const c = BADGE_COLORS[sec.color] || BADGE_COLORS.emerald;
+            const src = getSourceMeta(sec);
+            return `
+              <div draggable="true" data-drag-id="${escapeHtml(sec.id)}" class="admin-sec-row rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center gap-3 transition" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span class="drag-handle cursor-grab active:cursor-grabbing opacity-45 hover:opacity-100 p-1 shrink-0" title="Heret untuk susun semula">${ICONS.grip}</span>
+                  <div class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${c.bg} ${c.text} ${c.border}">
+                    ${ICONS[sec.icon] || ICONS.book}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[10px] font-extrabold opacity-65">#${idx + 1} (${escapeHtml(sec.code || '-')})</span>
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${src.cls}">${src.label}</span>
+                      ${sec.visible === false ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">Disembunyikan</span>' : ''}
+                    </div>
+                    <h4 class="font-bold text-sm truncate">${escapeHtml(sec.title)}</h4>
+                    <p class="text-[11px] opacity-65 truncate">${escapeHtml(sec.sourceType === 'upload' && sec.fileName ? 'Fail: ' + sec.fileName : (sec.sourceType === 'url' && sec.pdfUrl ? sec.pdfUrl : (sec.sourceType === 'gdrive' && sec.gdriveUrl ? 'Pautan Google Drive' : 'PDF Contoh Automatik')))}</p>
+                  </div>
+                </div>
+
+                <!-- Butang Kawalan (Susun, Papar/Sembunyi, Sunting, Padam) -->
+                <div class="flex items-center justify-end gap-1.5 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0" style="border-color: var(--paper-border);">
+                  <button type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Naikkan" class="p-2 rounded-lg border disabled:opacity-30 hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">${ICONS.arrowUp}</button>
+                  <button type="button" data-move-down="${idx}" ${idx === App.state.sections.length - 1 ? 'disabled' : ''} title="Turunkan" class="p-2 rounded-lg border disabled:opacity-30 hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">${ICONS.arrowDown}</button>
+                  <button type="button" data-toggle-vis="${escapeHtml(sec.id)}" title="${sec.visible === false ? 'Papar kepada Guru' : 'Sembunyikan'}" class="p-2 rounded-lg border hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">${sec.visible === false ? ICONS.eyeOff : ICONS.eye}</button>
+                  <button type="button" data-edit-sec="${escapeHtml(sec.id)}" title="Sunting / Muat Naik PDF" class="px-2.5 py-2 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">${ICONS.edit}<span>Sunting</span></button>
+                  <button type="button" data-del-sec="${escapeHtml(sec.id)}" title="Padam" class="p-2 rounded-lg border border-red-300/60 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition">${ICONS.trash}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          // Wire controls
+          box.querySelectorAll('[data-move-up]').forEach((btn) => {
+            btn.addEventListener('click', () => this.moveSection(parseInt(btn.dataset.moveUp, 10), -1));
+          });
+          box.querySelectorAll('[data-move-down]').forEach((btn) => {
+            btn.addEventListener('click', () => this.moveSection(parseInt(btn.dataset.moveDown, 10), 1));
+          });
+          box.querySelectorAll('[data-toggle-vis]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const s = App.state.sections.find((x) => x.id === btn.dataset.toggleVis);
+              if (s) {
+                s.visible = s.visible === false;
+                saveState();
+                this.renderSectionsList();
+                renderLibrary();
+              }
+            });
+          });
+          box.querySelectorAll('[data-edit-sec]').forEach((btn) => {
+            btn.addEventListener('click', () => this.openSectionModal(btn.dataset.editSec));
+          });
+          box.querySelectorAll('[data-del-sec]').forEach((btn) => {
+            btn.addEventListener('click', () => this.deleteSection(btn.dataset.delSec));
+          });
+
+          // Wire HTML5 Drag & Drop Reorder
+          box.querySelectorAll('.admin-sec-row').forEach((row) => {
+            row.addEventListener('dragstart', () => {
+              App.dragSrcId = row.dataset.dragId;
+              row.classList.add('dragging');
+            });
+            row.addEventListener('dragend', () => {
+              row.classList.remove('dragging');
+              box.querySelectorAll('.drag-over').forEach((el) => el.classList.remove('drag-over'));
+            });
+            row.addEventListener('dragover', (e) => {
+              e.preventDefault();
+              row.classList.add('drag-over');
+            });
+            row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+            row.addEventListener('drop', (e) => {
+              e.preventDefault();
+              row.classList.remove('drag-over');
+              const targetId = row.dataset.dragId;
+              if (!App.dragSrcId || App.dragSrcId === targetId) return;
+              const fromIdx = App.state.sections.findIndex((x) => x.id === App.dragSrcId);
+              const toIdx = App.state.sections.findIndex((x) => x.id === targetId);
+              if (fromIdx === -1 || toIdx === -1) return;
+              const [moved] = App.state.sections.splice(fromIdx, 1);
+              App.state.sections.splice(toIdx, 0, moved);
+              saveState();
+              this.renderSectionsList();
+              renderLibrary();
+              showToast('Susunan bahagian dikemas kini.', 'success');
+            });
+          });
+        },
+        moveSection(idx, delta) {
+          const target = idx + delta;
+          if (target < 0 || target >= App.state.sections.length) return;
+          const arr = App.state.sections;
+          [arr[idx], arr[target]] = [arr[target], arr[idx]];
+          saveState();
+          this.renderSectionsList();
+          renderLibrary();
+        },
+        deleteSection(id) {
+          const sec = App.state.sections.find((s) => s.id === id);
+          if (!sec) return;
+          showConfirm(
+            'Padam Bahagian?',
+            `Adakah anda pasti mahu memadam "${sec.title}" bersama pautan fail PDF berkaitan?`,
+            async () => {
+              App.state.sections = App.state.sections.filter((s) => s.id !== id);
+              await StorageDB.deleteFile(id);
+              saveState();
+              this.renderSectionsList();
+              renderLibrary();
+              renderCover();
+              showToast('Bahagian telah dipadam.', 'info');
+            },
+            'Ya, Padam'
+          );
+        },
+        openSectionModal(id = null) {
+          const sec = id ? App.state.sections.find((s) => s.id === id) : null;
+          App.pendingUploadFile = null;
+          App.pendingUploadRemoved = false;
+
+          document.getElementById('sectionModalTitle').textContent = sec ? 'Sunting Bahagian & PDF' : 'Tambah Bahagian Baharu';
+          document.getElementById('secId').value = sec ? sec.id : '';
+          document.getElementById('secTitle').value = sec ? sec.title : '';
+          document.getElementById('secCode').value = sec ? (sec.code || '') : String(App.state.sections.length + 1).padStart(2, '0');
+          document.getElementById('secSubtitle').value = sec ? (sec.subtitle || '') : '';
+          document.getElementById('secCategory').value = sec ? (sec.category || 'Umum') : 'Umum';
+          document.getElementById('secColor').value = sec ? (sec.color || 'emerald') : 'emerald';
+          document.getElementById('secVisible').checked = sec ? sec.visible !== false : true;
+          document.getElementById('secPdfUrlInput').value = sec ? (sec.pdfUrl || '') : '';
+          document.getElementById('secGdriveInput').value = sec ? (sec.gdriveUrl || '') : '';
+          document.getElementById('secPdfFileInput').value = '';
+
+          const upInfo = document.getElementById('secUploadedInfo');
+          if (sec && sec.fileName) {
+            document.getElementById('secUploadedName').textContent = `Fail tersimpan: ${sec.fileName}`;
+            upInfo.classList.remove('hidden');
+          } else {
+            upInfo.classList.add('hidden');
+          }
+
+          App.editingSectionIcon = sec ? (sec.icon || 'book') : 'book';
+          this.renderIconPicker();
+          this.setSrcType(sec ? (sec.sourceType || 'demo') : 'upload');
+          document.getElementById('sectionModal').classList.remove('hidden');
+        },
+        renderIconPicker() {
+          const wrap = document.getElementById('secIconPicker');
+          wrap.innerHTML = PICKABLE_ICONS.map((key) => {
+            const active = key === App.editingSectionIcon;
+            return `<button type="button" data-pick-icon="${key}" class="p-2 rounded-lg border flex items-center justify-center transition ${active ? 'bg-amber-400/30 border-amber-500 text-amber-900 dark:text-amber-200 ring-2 ring-amber-400/50' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}" style="border-color: ${active ? '' : 'var(--paper-border)'};">${ICONS[key]}</button>`;
+          }).join('');
+          wrap.querySelectorAll('[data-pick-icon]').forEach((b) => {
+            b.addEventListener('click', () => {
+              App.editingSectionIcon = b.dataset.pickIcon;
+              this.renderIconPicker();
+            });
+          });
+        },
+        setSrcType(type) {
+          App.editingSectionSrcType = type;
+          document.querySelectorAll('.src-type-btn').forEach((btn) => {
+            const active = btn.dataset.srcType === type;
+            btn.className = `src-type-btn py-2 px-2 rounded-lg border transition ${active ? 'bg-emerald-700 text-white border-emerald-700' : 'hover:bg-amber-50 dark:hover:bg-slate-800'}`;
+            if (!active) btn.style.borderColor = 'var(--paper-border)';
+          });
+          document.getElementById('srcPanelUpload').classList.toggle('hidden', type !== 'upload');
+          document.getElementById('srcPanelUrl').classList.toggle('hidden', type !== 'url');
+          document.getElementById('srcPanelGdrive').classList.toggle('hidden', type !== 'gdrive');
+          document.getElementById('srcPanelDemo').classList.toggle('hidden', type !== 'demo');
+        },
+        async saveSectionFromForm(e) {
+          e.preventDefault();
+          const title = document.getElementById('secTitle').value.trim();
+          if (!title) {
+            showToast('Sila masukkan tajuk bahagian.', 'warn');
+            return;
+          }
+
+          let id = document.getElementById('secId').value;
+          const isNew = !id;
+          if (isNew) id = 'sec-' + Date.now();
+
+          const existing = isNew ? null : App.state.sections.find((s) => s.id === id);
+          let fileName = existing ? (existing.fileName || '') : '';
+          let sourceType = App.editingSectionSrcType;
+          const pdfUrl = document.getElementById('secPdfUrlInput').value.trim();
+          const gdriveUrl = document.getElementById('secGdriveInput').value.trim();
+
+          if (App.pendingUploadRemoved) {
+            await StorageDB.deleteFile(id);
+            fileName = '';
+          }
+
+          if (sourceType === 'upload') {
+            if (App.pendingUploadFile) {
+              try {
+                await StorageDB.saveFile(id, App.pendingUploadFile, App.pendingUploadFile.name);
+                fileName = App.pendingUploadFile.name;
+              } catch (err) {
+                showToast('Gagal menyimpan fail dalam storan pelayar: ' + err.message, 'error');
+                return;
+              }
+            } else if (!fileName) {
+              showToast('Sila pilih fail PDF atau tukar kepada sumber PDF Contoh / Pautan.', 'warn');
+              return;
+            }
+          } else if (sourceType === 'url' && !pdfUrl) {
+            showToast('Sila masukkan pautan atau laluan fail PDF (cth: pdf/takwim.pdf).', 'warn');
+            return;
+          } else if (sourceType === 'gdrive' && !extractGdriveId(gdriveUrl)) {
+            showToast('Pautan Google Drive tidak sah. Sila tampal pautan kongsi fail yang betul.', 'warn');
+            return;
+          }
+
+          const record = {
+            id,
+            code: document.getElementById('secCode').value.trim() || String(App.state.sections.length + 1).padStart(2, '0'),
+            title,
+            subtitle: document.getElementById('secSubtitle').value.trim(),
+            category: document.getElementById('secCategory').value.trim() || 'Umum',
+            color: document.getElementById('secColor').value,
+            icon: App.editingSectionIcon,
+            visible: document.getElementById('secVisible').checked,
+            sourceType,
+            pdfUrl,
+            gdriveUrl,
+            fileName
+          };
+
+          if (isNew) {
+            App.state.sections.push(record);
+          } else {
+            const idx = App.state.sections.findIndex((s) => s.id === id);
+            if (idx !== -1) App.state.sections[idx] = record;
+          }
+
+          saveState();
+          document.getElementById('sectionModal').classList.add('hidden');
+          this.renderSectionsList();
+          renderLibrary();
+          renderCover();
+          showToast(isNew ? 'Bahagian baharu ditambah.' : 'Bahagian berjaya dikemas kini.', 'success');
+        },
+        loadCoverForm() {
+          const cfg = App.state.config;
+          document.getElementById('cfgTitle').value = cfg.title || '';
+          document.getElementById('cfgSchool').value = cfg.schoolName || '';
+          document.getElementById('cfgYear').value = cfg.year || '';
+          document.getElementById('cfgMeetingDate').value = cfg.meetingDate || '';
+          document.getElementById('cfgMeetingNote').value = cfg.meetingNote || '';
+          document.getElementById('cfgSubtitle').value = cfg.subtitle || '';
+          document.getElementById('cfgLogoUrl').value = cfg.logoUrl || '';
+          document.querySelectorAll('.theme-preset-btn').forEach((b) => {
+            const active = b.dataset.colorTheme === (cfg.colorTheme || 'emerald');
+            b.style.borderColor = active ? '#f8e59d' : 'transparent';
+          });
+        },
+        async updateStorageLabel() {
+          const summary = await StorageDB.getStorageSummary();
+          document.getElementById('storageStatsLabel').textContent =
+            `${summary.count} fail PDF tempatan • Jumlah saiz: ${formatBytes(summary.totalBytes)}`;
+        },
+        exportJson() {
+          const blob = new Blob([JSON.stringify(App.state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'tetapan-buku-2027.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Fail tetapan-buku-2027.json telah dimuat turun.', 'success');
+        }
+      };
+
+      /* ---------------------------------------------------------
+         11. MUAT AWAL & PEMASANGAN EVENT LISTENER
+         --------------------------------------------------------- */
+      async function tryFetchServerConfig() {
+        if (!/^https?:/.test(location.protocol)) return false;
+        try {
+          const res = await fetch(`./tetapan-buku-2027.json?v=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return false;
+          const serverData = await res.json();
+          if (serverData && serverData.config && Array.isArray(serverData.sections)) {
+            return serverData;
+          }
+        } catch (err) {
+          return false;
+        }
+        return false;
+      }
+
+      function injectStaticIcons() {
+        document.getElementById('coverAdminIcon').innerHTML = ICONS.lock;
+        document.getElementById('openBookIcon').innerHTML = ICONS.bookOpen;
+        document.getElementById('navHomeIcon').innerHTML = ICONS.home;
+        document.getElementById('adminBannerShield').innerHTML = ICONS.shield;
+        document.getElementById('searchLibIcon').innerHTML = ICONS.search;
+        document.getElementById('viewGridBtn').innerHTML = ICONS.grid;
+        document.getElementById('viewListBtn').innerHTML = ICONS.list;
+        document.getElementById('emptyStateIcon').innerHTML = ICONS.search;
+        document.getElementById('viewerBackIcon').innerHTML = ICONS.arrowLeft;
+        document.getElementById('toggleThumbBtn').innerHTML = ICONS.thumbs;
+        document.getElementById('laserToggleBtn').innerHTML = ICONS.laser;
+        document.getElementById('viewerNotesBtn').innerHTML = ICONS.note;
+        document.getElementById('fullscreenBtn').innerHTML = ICONS.expand;
+        document.getElementById('viewerDownloadIcon').innerHTML = ICONS.download;
+        document.getElementById('prevPageBtn').innerHTML = ICONS.arrowLeft;
+        document.getElementById('nextPageBtn').innerHTML = ICONS.arrowRight;
+        document.getElementById('floatPrevBtn').innerHTML = ICONS.arrowLeft;
+        document.getElementById('floatNextBtn').innerHTML = ICONS.arrowRight;
+        document.getElementById('zoomOutBtn').innerHTML = ICONS.minus;
+        document.getElementById('zoomInBtn').innerHTML = ICONS.plus;
+        document.getElementById('pdfSearchIcon').innerHTML = ICONS.search;
+        document.getElementById('searchPrevBtn').innerHTML = ICONS.arrowUp;
+        document.getElementById('searchNextBtn').innerHTML = ICONS.arrowDown;
+        document.getElementById('pdfErrorIcon').innerHTML = ICONS.alert;
+        document.getElementById('closeNotesBtn').innerHTML = ICONS.close;
+        document.getElementById('closePassModalBtn').innerHTML = ICONS.close;
+        document.getElementById('passShieldIcon').innerHTML = ICONS.shield;
+        document.getElementById('togglePassVisBtn').innerHTML = ICONS.eye;
+        document.getElementById('adminHeaderIcon').innerHTML = ICONS.shield;
+        document.getElementById('adminCloseBtn').innerHTML = ICONS.close;
+        document.getElementById('addSecIcon').innerHTML = ICONS.plus;
+        document.getElementById('exportJsonIcon').innerHTML = ICONS.download;
+        document.getElementById('importJsonIcon').innerHTML = ICONS.upload;
+        document.getElementById('closeSectionModalBtn').innerHTML = ICONS.close;
+        document.getElementById('uploadDropIcon').innerHTML = ICONS.upload;
+        document.getElementById('confirmIcon').innerHTML = ICONS.alert;
+      }
+
+      function bindEvents() {
+        // Tema & Cover Navigation
+        document.getElementById('coverThemeBtn').addEventListener('click', toggleDarkMode);
+        document.getElementById('libThemeBtn').addEventListener('click', toggleDarkMode);
+        document.getElementById('openBookBtn').addEventListener('click', () => switchToLibrary(true));
+        document.getElementById('backToCoverBtn').addEventListener('click', switchToCover);
+        document.getElementById('coverAdminBtn').addEventListener('click', () => AdminPanel.openGateOrPanel());
+        document.getElementById('libAdminBtn').addEventListener('click', () => AdminPanel.openGateOrPanel());
+        document.getElementById('bannerOpenAdminBtn').addEventListener('click', () => AdminPanel.openPanel());
+        document.getElementById('bannerLockAdminBtn').addEventListener('click', () => AdminPanel.lock());
+
+        // Library Filter/Sort/Search
+        document.getElementById('libSearchInput').addEventListener('input', (e) => {
+          App.libSearch = e.target.value;
+          renderLibrary();
+        });
+        document.getElementById('libSortSelect').addEventListener('change', (e) => {
+          App.libSort = e.target.value;
+          renderLibrary();
+        });
+        document.getElementById('viewGridBtn').addEventListener('click', () => { App.libLayout = 'grid'; renderLibrary(); });
+        document.getElementById('viewListBtn').addEventListener('click', () => { App.libLayout = 'list'; renderLibrary(); });
+        document.getElementById('resetFilterBtn').addEventListener('click', () => {
+          App.libSearch = '';
+          App.libCategory = 'Semua';
+          document.getElementById('libSearchInput').value = '';
+          renderLibrary();
+        });
+
+        // Notes Drawer
+        document.getElementById('viewerNotesBtn').addEventListener('click', () => NotesManager.open('section'));
+        document.getElementById('closeNotesBtn').addEventListener('click', () => NotesManager.close());
+        document.getElementById('notesOverlay').addEventListener('click', (e) => {
+          if (e.target.id === 'notesOverlay') NotesManager.close();
+        });
+        document.getElementById('noteTabGeneral').addEventListener('click', () => { App.noteTab = 'general'; NotesManager.syncUI(); });
+        document.getElementById('noteTabSection').addEventListener('click', () => { App.noteTab = 'section'; NotesManager.syncUI(); });
+        document.getElementById('noteTextarea').addEventListener('input', (e) => NotesManager.saveInput(e.target.value));
+        document.getElementById('copyNoteBtn').addEventListener('click', () => {
+          if (copyTextSafe(NotesManager.compileAll())) {
+            showToast('Semua catatan telah disalin ke clipboard.', 'success');
+          } else {
+            showToast('Gagal menyalin catatan.', 'error');
+          }
+        });
+        document.getElementById('downloadNoteBtn').addEventListener('click', () => {
+          const blob = new Blob([NotesManager.compileAll()], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Catatan-Mesyuarat-SRATI-${App.state.config.year}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Catatan (.txt) berjaya dimuat turun.', 'success');
+        });
+
+        // PDF Viewer Controls
+        document.getElementById('viewerCloseBtn').addEventListener('click', () => PdfViewer.close());
+        document.getElementById('prevPageBtn').addEventListener('click', () => PdfViewer.goToPage(PdfViewer.currentPage - 1));
+        document.getElementById('nextPageBtn').addEventListener('click', () => PdfViewer.goToPage(PdfViewer.currentPage + 1));
+        document.getElementById('floatPrevBtn').addEventListener('click', () => PdfViewer.goToPage(PdfViewer.currentPage - 1));
+        document.getElementById('floatNextBtn').addEventListener('click', () => PdfViewer.goToPage(PdfViewer.currentPage + 1));
+        document.getElementById('pageInput').addEventListener('change', (e) => PdfViewer.goToPage(parseInt(e.target.value, 10) || 1));
+
+        document.getElementById('zoomInBtn').addEventListener('click', () => PdfViewer.setZoom(PdfViewer.scale * 1.2, 'manual'));
+        document.getElementById('zoomOutBtn').addEventListener('click', () => PdfViewer.setZoom(PdfViewer.scale / 1.2, 'manual'));
+        document.getElementById('fitWidthBtn').addEventListener('click', () => PdfViewer.setZoom(1, 'width'));
+        document.getElementById('fitPageBtn').addEventListener('click', () => PdfViewer.setZoom(1, 'page'));
+
+        document.getElementById('modeContinuousBtn').addEventListener('click', () => PdfViewer.setViewMode('continuous'));
+        document.getElementById('modeSingleBtn').addEventListener('click', () => PdfViewer.setViewMode('single'));
+        document.getElementById('mobileModeToggleBtn').addEventListener('click', () => {
+          PdfViewer.setViewMode(PdfViewer.viewMode === 'continuous' ? 'single' : 'continuous');
+        });
+
+        document.getElementById('toggleThumbBtn').addEventListener('click', () => PdfViewer.toggleThumbs());
+        document.getElementById('laserToggleBtn').addEventListener('click', () => PdfViewer.setLaserMode(!PdfViewer.laserActive));
+        document.getElementById('downloadPdfBtn').addEventListener('click', () => PdfViewer.downloadCurrent());
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+          const viewer = document.getElementById('viewerView');
+          if (!document.fullscreenElement) {
+            viewer.requestFullscreen?.().catch(() => showToast('Mod skrin penuh disekat oleh pelayar.', 'info'));
+          } else {
+            document.exitFullscreen?.().catch(() => {});
+          }
+        });
+
+        document.getElementById('pdfErrorRetryBtn').addEventListener('click', () => {
+          if (App.activeSectionId) PdfViewer.open(App.activeSectionId);
+        });
+        document.getElementById('pdfErrorEditBtn').addEventListener('click', () => {
+          const id = App.activeSectionId;
+          PdfViewer.close();
+          if (id) AdminPanel.openSectionModal(id);
+        });
+
+        // Carian kata kunci dalam PDF
+        const pdfSearchEl = document.getElementById('pdfSearchInput');
+        pdfSearchEl.addEventListener('input', (e) => {
+          clearTimeout(PdfViewer.searchTimer);
+          PdfViewer.searchTimer = setTimeout(() => PdfViewer.runSearch(e.target.value), 320);
+        });
+        pdfSearchEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (PdfViewer.lastQuery === pdfSearchEl.value.trim() && PdfViewer.matches.length > 0) {
+              PdfViewer.jumpToMatch(e.shiftKey ? PdfViewer.activeMatchIdx - 1 : PdfViewer.activeMatchIdx + 1);
+            } else {
+              PdfViewer.runSearch(pdfSearchEl.value);
+            }
+          }
+        });
+        document.getElementById('searchPrevBtn').addEventListener('click', () => PdfViewer.jumpToMatch(PdfViewer.activeMatchIdx - 1));
+        document.getElementById('searchNextBtn').addEventListener('click', () => PdfViewer.jumpToMatch(PdfViewer.activeMatchIdx + 1));
+        document.getElementById('searchListToggleBtn').addEventListener('click', () => {
+          document.getElementById('searchResultsDropdown').classList.toggle('hidden');
+        });
+
+        // Laser Pointer tracking
+        const stage = document.getElementById('pdfStage');
+        const laserDot = document.getElementById('laserDot');
+        const moveLaser = (x, y) => {
+          if (!PdfViewer.laserActive) return;
+          laserDot.style.display = 'block';
+          laserDot.style.left = x + 'px';
+          laserDot.style.top = y + 'px';
+        };
+        stage.addEventListener('mousemove', (e) => moveLaser(e.clientX, e.clientY));
+        stage.addEventListener('mouseleave', () => { laserDot.style.display = 'none'; });
+        stage.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            PdfViewer.touchStartX = e.touches[0].clientX;
+            PdfViewer.touchStartY = e.touches[0].clientY;
+            moveLaser(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        stage.addEventListener('touchmove', (e) => {
+          if (PdfViewer.laserActive && e.touches.length === 1) {
+            moveLaser(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        stage.addEventListener('touchend', (e) => {
+          if (PdfViewer.viewMode === 'single' && e.changedTouches.length === 1 && !PdfViewer.laserActive) {
+            const dx = e.changedTouches[0].clientX - PdfViewer.touchStartX;
+            const dy = e.changedTouches[0].clientY - PdfViewer.touchStartY;
+            if (Math.abs(dx) > 75 && Math.abs(dy) < 55 && stage.scrollWidth <= stage.clientWidth + 16) {
+              if (dx < 0) PdfViewer.goToPage(PdfViewer.currentPage + 1);
+              else PdfViewer.goToPage(PdfViewer.currentPage - 1);
+            }
+          }
+        }, { passive: true });
+
+        // Resize auto-fit
+        window.addEventListener('resize', () => {
+          if (!PdfViewer.pdfDoc || document.getElementById('viewerView').classList.contains('hidden')) return;
+          clearTimeout(PdfViewer.resizeTimer);
+          PdfViewer.resizeTimer = setTimeout(async () => {
+            if (PdfViewer.fitMode !== 'manual') {
+              await PdfViewer.recomputeFitScale();
+              PdfViewer.buildPageLayout();
+            }
+          }, 220);
+        });
+
+        // Kekunci papan kekunci dalam Pembaca PDF
+        window.addEventListener('keydown', (e) => {
+          const viewerOpen = !document.getElementById('viewerView').classList.contains('hidden');
+          if (!viewerOpen) return;
+          const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+          if (e.key === 'Escape') {
+            if (!document.getElementById('notesOverlay').classList.contains('hidden')) {
+              NotesManager.close();
+            } else {
+              PdfViewer.close();
+            }
+            return;
+          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+            e.preventDefault();
+            pdfSearchEl.focus();
+            pdfSearchEl.select();
+            return;
+          }
+          if (typing) return;
+          if (e.key === 'ArrowRight' || e.key === 'PageDown') PdfViewer.goToPage(PdfViewer.currentPage + 1);
+          if (e.key === 'ArrowLeft' || e.key === 'PageUp') PdfViewer.goToPage(PdfViewer.currentPage - 1);
+          if (e.key === '+' || e.key === '=') PdfViewer.setZoom(PdfViewer.scale * 1.15, 'manual');
+          if (e.key === '-') PdfViewer.setZoom(PdfViewer.scale / 1.15, 'manual');
+        });
+
+        // Password Modal & Keypad
+        document.getElementById('closePassModalBtn').addEventListener('click', () => document.getElementById('passwordModal').classList.add('hidden'));
+        document.getElementById('passwordModal').addEventListener('click', (e) => {
+          if (e.target.id === 'passwordModal') document.getElementById('passwordModal').classList.add('hidden');
+        });
+        document.getElementById('togglePassVisBtn').addEventListener('click', () => {
+          const inp = document.getElementById('adminPasswordInput');
+          const showing = inp.type === 'text';
+          inp.type = showing ? 'password' : 'text';
+          document.getElementById('togglePassVisBtn').innerHTML = showing ? ICONS.eye : ICONS.eyeOff;
+        });
+        document.querySelectorAll('.pin-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const inp = document.getElementById('adminPasswordInput');
+            const val = btn.dataset.pin;
+            if (val === 'clear') inp.value = '';
+            else if (val === 'del') inp.value = inp.value.slice(0, -1);
+            else inp.value += val;
+            inp.focus();
+          });
+        });
+        document.getElementById('passwordForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          AdminPanel.verifyPassword(document.getElementById('adminPasswordInput').value.trim());
+        });
+
+        // Admin Panel Events
+        document.getElementById('adminCloseBtn').addEventListener('click', () => document.getElementById('adminModal').classList.add('hidden'));
+        document.getElementById('adminLockBtn').addEventListener('click', () => AdminPanel.lock());
+        document.querySelectorAll('.admin-tab').forEach((btn) => {
+          btn.addEventListener('click', () => AdminPanel.switchTab(btn.dataset.adminTab));
+        });
+        document.getElementById('adminAddSectionBtn').addEventListener('click', () => AdminPanel.openSectionModal(null));
+        document.getElementById('adminSortAZBtn').addEventListener('click', () => {
+          showConfirm('Susun Bahagian A → Z?', 'Semua tajuk bahagian akan disusun semula mengikut abjad secara kekal.', () => {
+            App.state.sections.sort((a, b) => a.title.localeCompare(b.title, 'ms'));
+            saveState();
+            AdminPanel.renderSectionsList();
+            renderLibrary();
+            showToast('Susunan A → Z disimpan.', 'success');
+          }, 'Ya, Susun', false);
+        });
+
+        // Cover Settings Tab
+        document.querySelectorAll('.theme-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            App.state.config.colorTheme = btn.dataset.colorTheme;
+            applyThemes();
+            AdminPanel.loadCoverForm();
+          });
+        });
+        document.getElementById('cfgLogoFileInput').addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          if (f.size > 1.5 * 1024 * 1024) {
+            showToast('Imej logo terlalu besar (maksimum 1.5 MB).', 'warn');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            document.getElementById('cfgLogoUrl').value = reader.result;
+            showToast('Logo dimuatkan. Klik "Simpan Tetapan Kulit".', 'info');
+          };
+          reader.readAsDataURL(f);
+        });
+        document.getElementById('cfgClearLogoBtn').addEventListener('click', () => {
+          document.getElementById('cfgLogoUrl').value = '';
+          showToast('Logo ditetapkan kembali kepada lencana SVG rasmi.', 'info');
+        });
+        document.getElementById('saveCoverCfgBtn').addEventListener('click', () => {
+          const cfg = App.state.config;
+          cfg.title = document.getElementById('cfgTitle').value.trim() || 'Buku Digital Pengurusan Takwim dan Organisasi';
+          cfg.schoolName = document.getElementById('cfgSchool').value.trim() || 'Sekolah Rendah Agama Tarbiyyah Islamiyah';
+          cfg.year = document.getElementById('cfgYear').value.trim() || '2027';
+          cfg.meetingDate = document.getElementById('cfgMeetingDate').value;
+          cfg.meetingNote = document.getElementById('cfgMeetingNote').value.trim();
+          cfg.subtitle = document.getElementById('cfgSubtitle').value.trim();
+          cfg.logoUrl = document.getElementById('cfgLogoUrl').value.trim();
+          saveState();
+          applyThemes();
+          renderCover();
+          renderLibrary();
+          showToast('Tetapan kulit buku berjaya disimpan.', 'success');
+        });
+
+        // Backup & GitHub Tab
+        document.getElementById('exportJsonBtn').addEventListener('click', () => AdminPanel.exportJson());
+        document.getElementById('copyJsonBtn').addEventListener('click', () => {
+          if (copyTextSafe(JSON.stringify(App.state, null, 2))) {
+            showToast('Kod JSON berjaya disalin ke clipboard.', 'success');
+          } else {
+            showToast('Gagal menyalin JSON.', 'error');
+          }
+        });
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed.config || !Array.isArray(parsed.sections)) {
+                throw new Error('Format JSON tidak sah.');
+              }
+              App.state = parsed;
+              saveState();
+              applyThemes();
+              renderCover();
+              renderLibrary();
+              AdminPanel.renderSectionsList();
+              showToast('Tetapan JSON berjaya diimport.', 'success');
+            } catch (err) {
+              showToast('Ralat import JSON: ' + err.message, 'error');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(f);
+        });
+        document.getElementById('reloadServerJsonBtn').addEventListener('click', async () => {
+          const serverCfg = await tryFetchServerConfig();
+          if (!serverCfg) {
+            showToast('Fail tetapan-buku-2027.json tidak ditemui pada pelayan.', 'warn');
+            return;
+          }
+          App.state = serverCfg;
+          saveState();
+          applyThemes();
+          renderCover();
+          renderLibrary();
+          AdminPanel.renderSectionsList();
+          showToast('Tetapan rasmi dari pelayan berjaya dimuatkan!', 'success');
+        });
+        document.getElementById('clearLocalPdfsBtn').addEventListener('click', () => {
+          showConfirm('Kosongkan Semua PDF Lokal?', 'Fail PDF yang dimuat naik ke pelayar ini (IndexedDB) akan dipadam untuk menjimatkan storan.', async () => {
+            await StorageDB.clearAllFiles();
+            App.state.sections.forEach((s) => {
+              if (s.sourceType === 'upload') {
+                s.fileName = '';
+                s.sourceType = 'demo';
+              }
+            });
+            saveState();
+            AdminPanel.updateStorageLabel();
+            AdminPanel.renderSectionsList();
+            renderLibrary();
+            showToast('Semua PDF lokal telah dikosongkan.', 'info');
+          }, 'Ya, Kosongkan');
+        });
+        document.getElementById('resetAllDefaultBtn').addEventListener('click', () => {
+          showConfirm('Reset Semua ke Asal?', 'Semua bahagian, tajuk, kulit buku dan PDF lokal akan dikembalikan kepada tetapan awal SRATI 2027.', async () => {
+            await StorageDB.clearAllFiles().catch(() => {});
+            App.state = createDefaultState();
+            saveState();
+            applyThemes();
+            renderCover();
+            renderLibrary();
+            AdminPanel.renderSectionsList();
+            AdminPanel.updateStorageLabel();
+            showToast('Aplikasi berjaya direset ke tetapan asal.', 'success');
+          }, 'Ya, Reset Semua');
+        });
+
+        // Section Edit Modal
+        document.getElementById('closeSectionModalBtn').addEventListener('click', () => document.getElementById('sectionModal').classList.add('hidden'));
+        document.getElementById('cancelSectionBtn').addEventListener('click', () => document.getElementById('sectionModal').classList.add('hidden'));
+        document.querySelectorAll('.src-type-btn').forEach((btn) => {
+          btn.addEventListener('click', () => AdminPanel.setSrcType(btn.dataset.srcType));
+        });
+        document.getElementById('secPdfFileInput').addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) {
+            showToast('Sila pilih fail berformat PDF sahaja.', 'warn');
+            return;
+          }
+          if (f.size > 40 * 1024 * 1024) {
+            showToast('Fail besar (>40MB)! Disyorkan mampatkan PDF atau guna pautan GitHub/Google Drive.', 'warn');
+          }
+          App.pendingUploadFile = f;
+          App.pendingUploadRemoved = false;
+          document.getElementById('secUploadedName').textContent = `Dipilih: ${f.name} (${formatBytes(f.size)})`;
+          document.getElementById('secUploadedInfo').classList.remove('hidden');
+        });
+        document.getElementById('removeUploadedPdfBtn').addEventListener('click', () => {
+          App.pendingUploadFile = null;
+          App.pendingUploadRemoved = true;
+          document.getElementById('secPdfFileInput').value = '';
+          document.getElementById('secUploadedInfo').classList.add('hidden');
+        });
+        document.getElementById('sectionForm').addEventListener('submit', (e) => AdminPanel.saveSectionFromForm(e));
+
+        // Confirm Modal
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = App.confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+      }
+
+      async function init() {
+        injectStaticIcons();
+        App.darkMode = StorageDB.readJSON(THEME_KEY, false);
+        NotesManager.load();
+
+        // Cuba muatkan konfigurasi tersimpan; jika tiada, cuba fail JSON pelayan (GitHub Pages)
+        const localState = StorageDB.readJSON(STORAGE_KEY, null);
+        const serverState = await tryFetchServerConfig();
+
+        if (serverState && (!localState || (serverState.updatedAt && (!localState.updatedAt || serverState.updatedAt > localState.updatedAt)))) {
+          App.state = serverState;
+        } else if (localState && localState.config && Array.isArray(localState.sections)) {
+          App.state = localState;
+        } else {
+          App.state = createDefaultState();
+        }
+
+        // Kemas kini motto lama kepada yang baharu bagi storan tempatan sedia ada
+        if ((!App.state.version || App.state.version < 2) && App.state.config) {
+          if (App.state.config.subtitle === '“Tarbiyyah Insan, Teras Kecemerlangan Ummah”') {
+            App.state.config.subtitle = '“Berilmu, Beramal, Berjihad”';
+          }
+          App.state.config.meetingNote = '';
+          App.state.version = 2;
+        }
+
+        applyThemes();
+        renderCover();
+        bindEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
