@@ -285,6 +285,22 @@
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Elak iOS auto-zoom pada input mudah alih */
+    @media (max-width: 640px) {
+      input[type="text"],
+      input[type="url"],
+      input[type="search"],
+      input[type="password"],
+      select,
+      textarea {
+        font-size: 16px;
+      }
+      #pageInput,
+      #pdfSearchInput {
+        font-size: 13px;
+      }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-slate-900">
@@ -298,7 +314,7 @@
   <!-- =========================================================
        PAPARAN 1: KULIT BUKU DIARI PENGURUSAN 2027 (COVER VIEW)
        ========================================================= -->
-  <section id="coverView" class="diary-backdrop min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 md:p-10 relative overflow-hidden">
+  <section id="coverView" class="diary-backdrop min-h-[100dvh] w-full flex flex-col items-center justify-center p-4 sm:p-6 md:p-10 relative overflow-hidden">
     <!-- Corak hiasan latar halus -->
     <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full opacity-15 blur-3xl" style="background: var(--brand-accent);"></div>
     <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full opacity-15 blur-3xl" style="background: var(--brand-accent);"></div>
@@ -317,6 +333,10 @@
         </button>
       </div>
       <div class="flex items-center gap-2">
+        <button id="coverShareBtn" type="button" title="Salin Pautan Buku untuk Kongsi" class="p-2.5 sm:px-3 sm:py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 text-xs font-medium inline-flex items-center gap-1.5 transition backdrop-blur-md">
+          <span id="coverShareIcon"></span>
+          <span class="hidden sm:inline">Kongsi</span>
+        </button>
         <button id="coverThemeBtn" type="button" title="Tukar Mod Terang/Gelap" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 transition">
           <span id="coverThemeIcon"></span>
         </button>
@@ -409,7 +429,7 @@
   <!-- =========================================================
        PAPARAN 2: ISI KANDUNGAN & NAVIGASI BAHAGIAN (LIBRARY VIEW)
        ========================================================= -->
-  <section id="libraryView" class="hidden paper-surface min-h-screen w-full flex flex-col">
+  <section id="libraryView" class="hidden paper-surface min-h-[100dvh] w-full flex flex-col">
     <!-- Bar Atas Eksekutif Sticky -->
     <header class="sticky top-0 z-40 text-white shadow-lg border-b border-amber-400/30" style="background: linear-gradient(120deg, var(--brand-darker) 0%, var(--brand-deep) 60%, var(--brand-mid) 100%);">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
@@ -431,6 +451,9 @@
 
         <!-- Kanan: Butang Utiliti & Segerak Awan -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="libShareBtn" type="button" title="Salin Pautan Buku untuk Kongsi" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 transition">
+            <span id="libShareIcon"></span>
+          </button>
           <button id="libSyncCloudBtn" type="button" title="Segerakkan data terkini daripada Awan Google" class="p-2 sm:px-2.5 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-100 inline-flex items-center gap-1.5 text-xs font-medium transition">
             <span id="libCloudDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
             <span id="libSyncIcon"></span>
@@ -485,12 +508,12 @@
           <input id="libSearchInput" type="search" placeholder="Cari tajuk bahagian, kategori, atau kata kunci penerangan..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/70 transition" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);" />
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <select id="libSortSelect" class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400/70" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
+          <select id="libSortSelect" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400/70" style="background-color: var(--paper-card); border-color: var(--paper-border); color: var(--ink);">
             <option value="custom">Susunan Rasmi Admin</option>
             <option value="az">Tajuk (A → Z)</option>
             <option value="za">Tajuk (Z → A)</option>
           </select>
-          <div class="inline-flex rounded-xl border p-0.5" style="background-color: var(--paper-card); border-color: var(--paper-border);">
+          <div class="inline-flex rounded-xl border p-0.5 shrink-0" style="background-color: var(--paper-card); border-color: var(--paper-border);">
             <button id="viewGridBtn" type="button" title="Paparan Kad" class="p-2 rounded-lg transition"></button>
             <button id="viewListBtn" type="button" title="Paparan Senarai" class="p-2 rounded-lg transition"></button>
           </div>
@@ -895,9 +918,10 @@
               <div class="flex items-center gap-3">
                 <div id="cloudStatusIconWrap" class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0"></div>
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <h3 class="font-bold text-base">Sambungan Sistem Awan Google</h3>
                     <span id="cloudModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Mod Lokal</span>
+                    <span id="cloudVersionBadge" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 border border-emerald-300/60"></span>
                   </div>
                   <p id="cloudStatusDesc" class="text-xs opacity-75 mt-0.5">Belum disambungkan ke Google Apps Script. Data disimpan dalam pelayar ini sahaja.</p>
                 </div>
@@ -908,9 +932,25 @@
               </div>
             </div>
 
+            <!-- Penjejak 3 Langkah Penyediaan -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              <div id="cloudStep1Box" class="p-2.5 rounded-xl border flex items-center gap-2" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
+                <span class="w-5 h-5 rounded-full bg-amber-500 text-slate-950 font-bold flex items-center justify-center shrink-0">1</span>
+                <span class="font-medium">Salin kod <strong>Code.gs</strong> &amp; Run <em>setupAwal</em></span>
+              </div>
+              <div id="cloudStep2Box" class="p-2.5 rounded-xl border flex items-center gap-2" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
+                <span class="w-5 h-5 rounded-full bg-amber-500 text-slate-950 font-bold flex items-center justify-center shrink-0">2</span>
+                <span class="font-medium">Deploy sebagai <strong>Web app (Anyone)</strong></span>
+              </div>
+              <div id="cloudStep3Box" class="p-2.5 rounded-xl border flex items-center gap-2" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
+                <span id="cloudStep3Num" class="w-5 h-5 rounded-full bg-slate-400 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                <span id="cloudStep3Text" class="font-medium">Sambung URL <strong>/exec</strong> &amp; Uji</span>
+              </div>
+            </div>
+
             <!-- Notis Mod Native Apps Script -->
             <div id="cloudNativeNotice" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-300/60 text-xs text-emerald-900 dark:text-emerald-100 leading-relaxed">
-              <strong>Hebat!</strong> Aplikasi ini sedang berjalan terus di dalam persekitaran <strong>Google Apps Script</strong> (`google.script.run`). Semua simpanan tetapan dan muat naik PDF/Logo bersambung secara automatik ke Google Sheets &amp; Google Drive akaun anda tanpa perlu mengisi URL luar.
+              <strong>Hebat!</strong> Aplikasi ini sedang berjalan terus di dalam persekitaran <strong>Google Apps Script</strong> (<code class="font-mono">google.script.run</code>). Semua simpanan tetapan dan muat naik PDF/Logo bersambung secara automatik ke Google Sheets &amp; Google Drive akaun anda tanpa perlu mengisi URL luar.
             </div>
 
             <!-- Medan URL Web App (untuk GitHub Pages / Fail HTML Lokal) -->
@@ -938,11 +978,14 @@
             <div class="pt-2 border-t flex flex-wrap gap-2" style="border-color: var(--paper-border);">
               <button id="cloudPullBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
                 <span id="cloudPullIcon"></span>
-                <span>Tarik Data dari Awan (Muat Turun)</span>
+                <span>Tarik Data dari Awan</span>
               </button>
               <button id="cloudPushBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
                 <span id="cloudPushIcon"></span>
-                <span>Hantar Data ke Awan (Muat Naik)</span>
+                <span>Hantar Data ke Awan</span>
+              </button>
+              <button id="gasSnippetCopyBtn" type="button" class="hidden px-3 py-2 rounded-xl border text-xs font-semibold hover:bg-amber-50 dark:hover:bg-slate-800 transition" style="border-color: var(--paper-border);">
+                Salin Baris DEFAULT_CLOUD_GAS_URL
               </button>
               <button id="cloudDisconnectBtn" type="button" class="hidden px-4 py-2 rounded-xl border border-red-300/60 text-red-600 dark:text-red-400 text-xs font-semibold hover:bg-red-50 dark:hover:bg-red-900/20 transition ml-auto">
                 Putus Sambungan
@@ -968,7 +1011,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3" style="border-color: var(--paper-border);">
               <div>
                 <h3 class="font-bold text-base">Kod Backend Google Apps Script (<code class="font-mono text-amber-700 dark:text-amber-300">Code.gs</code>)</h3>
-                <p class="text-xs opacity-75">Salin &amp; tampal kod ini ke Google Apps Script untuk membina pangkalan data Sheets + storan PDF Google Drive secara automatik.</p>
+                <p class="text-xs opacity-75">Versi 3.1 — Menyokong pemformatan teks tulen untuk kod bab &amp; tarikh mesyuarat di Google Sheets.</p>
               </div>
               <div class="flex flex-wrap gap-2 shrink-0">
                 <button id="copyGasCodeBtn" type="button" class="gold-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">
@@ -985,11 +1028,11 @@
               <div class="p-3.5 rounded-xl border space-y-1.5" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
                 <div class="font-bold text-emerald-800 dark:text-emerald-300">Pilihan A — 100% Di Google Apps Script (Paling Mudah)</div>
                 <ol class="list-decimal list-inside space-y-1 opacity-85 leading-relaxed">
-                  <li>Buka <strong>script.google.com</strong> → <em>New Project</em> (atau dalam Google Sheet: <em>Extensions → Apps Script</em>).</li>
+                  <li>Buka <strong>script.google.com</strong> → <em>New Project</em>.</li>
                   <li>Gantikan isi <strong>Code.gs</strong> dengan kod di bawah.</li>
-                  <li>Tambah fail HTML baharu bernama <strong>index</strong> dan tampal keseluruhan kod aplikasi HTML ini.</li>
+                  <li>Klik ikon <strong>+</strong> → <strong>HTML</strong> → namakan <strong>index</strong> dan tampal keseluruhan kod fail HTML ini.</li>
                   <li>Pilih fungsi <strong>setupAwal</strong> dan klik <em>Run</em> (luluskan kebenaran Google).</li>
-                  <li>Klik <em>Deploy → New Deployment → Web app</em> (Execute as: <strong>Me</strong>, Who has access: <strong>Anyone</strong>). Kongsi pautan <code class="font-mono">/exec</code> kepada semua guru!</li>
+                  <li>Klik <em>Deploy → New deployment → Web app</em> (Execute as: <strong>Me</strong>, Who has access: <strong>Anyone</strong>). Kongsi pautan <code class="font-mono">/exec</code> kepada semua guru!</li>
                 </ol>
               </div>
               <div class="p-3.5 rounded-xl border space-y-1.5" style="background-color: var(--paper-bg); border-color: var(--paper-border);">
@@ -1006,7 +1049,7 @@
             <!-- Paparan Kod Code.gs -->
             <div class="relative">
               <div class="flex items-center justify-between px-3 py-2 rounded-t-xl bg-slate-950 text-slate-300 text-[11px] font-mono border border-slate-700 border-b-0">
-                <span>Code.gs — Sistem Awan SRATI 2027</span>
+                <span>Code.gs (v3.1) — Sistem Awan SRATI 2027</span>
                 <span class="text-amber-300">Kata Laluan Asal: 24524</span>
               </div>
               <pre id="gasCodePreview" class="p-4 rounded-b-xl bg-slate-900 text-emerald-200 text-[11px] font-mono overflow-x-auto max-h-80 nice-scroll border border-slate-700 leading-relaxed select-all"></pre>
@@ -1241,26 +1284,27 @@
 
 
   <!-- =========================================================
-       TEMPLAT KOD BACKEND GOOGLE APPS SCRIPT (Code.gs)
+       TEMPLAT KOD BACKEND GOOGLE APPS SCRIPT (Code.gs v3.1)
        Diletakkan dalam text/plain supaya selamat tanpa masalah escape JS.
        ========================================================= -->
   <script type="text/plain" id="gasBackendTemplate">/**
  * ============================================================================
- * BACKEND SISTEM AWAN (GOOGLE APPS SCRIPT)
+ * BACKEND SISTEM AWAN (GOOGLE APPS SCRIPT) — VERSI 3.1
  * Aplikasi : Buku Digital Pengurusan Takwim & Organisasi 2027
  * Sekolah  : Sekolah Rendah Agama Tarbiyyah Islamiyah (SRATI)
  * ============================================================================
  * Cara Guna:
  * 1. Buka https://script.google.com -> New Project (atau Google Sheets -> Extensions -> Apps Script).
  * 2. Tampal keseluruhan kod ini ke dalam fail Code.gs dan simpan (Ctrl+S).
- * 3. (Pilihan A - 100% Google) Tambah fail HTML bernama "index" dan tampal fail index.html aplikasi.
+ * 3. (Pilihan A - 100% Google) Tambah fail HTML bernama "index" dan tampal keseluruhan fail index.html.
  * 4. Pilih fungsi "setupAwal" pada bar atas lalu klik Run (luluskan kebenaran Google).
- * 5. Klik Deploy -> New Deployment -> Web app:
+ * 5. Klik Deploy -> New deployment -> Web app:
  *      - Execute as      : Me
  *      - Who has access  : Anyone
  * 6. Salin URL /exec untuk dikongsi kepada guru (Pilihan A) atau tampal dalam Panel Admin HTML (Pilihan B).
  */
 
+var BACKEND_VERSION = '3.1';
 var APP_NAME = 'Buku Digital Pengurusan Takwim & Organisasi 2027';
 var APP_TITLE = 'Buku Digital Pengurusan Takwim & Organisasi';
 var SCHOOL_NAME = 'Sekolah Rendah Agama Tarbiyyah Islamiyah';
@@ -1290,14 +1334,15 @@ function setupAwal() {
   if (!props.getProperty(PROP_ADMIN_PASS)) {
     props.setProperty(PROP_ADMIN_PASS, DEFAULT_ADMIN_PASS);
   }
-  logActivity_('SETUP_AWAL', 'Pangkalan data & folder Drive disahkan.');
-  Logger.log('=== PENYEDIAAN BERJAYA ===');
+  logActivity_('SETUP_AWAL', 'Pangkalan data & folder Drive disahkan (v' + BACKEND_VERSION + ').');
+  Logger.log('=== PENYEDIAAN BERJAYA (v' + BACKEND_VERSION + ') ===');
   Logger.log('Aplikasi      : ' + APP_NAME);
   Logger.log('Google Sheet  : ' + db.ss.getUrl());
   Logger.log('Folder Drive  : ' + folder.getUrl());
   Logger.log('Kata Laluan   : ' + getAdminPass_() + ' (boleh ditukar dalam Panel Admin)');
   return {
     ok: true,
+    version: BACKEND_VERSION,
     sheetUrl: db.ss.getUrl(),
     folderUrl: folder.getUrl()
   };
@@ -1313,15 +1358,17 @@ function doGet(e) {
     if (action) {
       return jsonResponse_(routeGet_(action, params));
     }
-    // Cuba papar aplikasi index.html jika diletakkan sekali dalam projek GAS ini
-    try {
-      return HtmlService.createHtmlOutputFromFile('index')
-        .setTitle(APP_NAME + ' — ' + SCHOOL_NAME)
-        .addMetaTag('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=5.0')
-        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-    } catch (htmlErr) {
-      return buildStatusPage_();
+    // Cuba papar aplikasi HTML (index atau Index) jika diletakkan dalam projek GAS ini
+    var htmlCandidates = ['index', 'Index'];
+    for (var i = 0; i < htmlCandidates.length; i++) {
+      try {
+        return HtmlService.createHtmlOutputFromFile(htmlCandidates[i])
+          .setTitle(APP_NAME + ' — ' + SCHOOL_NAME)
+          .addMetaTag('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=5.0')
+          .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+      } catch (htmlErr) {}
     }
+    return buildStatusPage_();
   } catch (err) {
     return jsonResponse_({ ok: false, error: formatError_(err) });
   }
@@ -1377,7 +1424,7 @@ function buildStatusPage_() {
     + 'h1{margin:0 0 6px;font-size:20px;color:#0b3b2c;}p{font-size:14px;line-height:1.6;}'
     + '.btn{display:inline-block;margin:6px 6px 0 0;padding:10px 16px;border-radius:10px;background:#0b3b2c;color:#fef3c7;text-decoration:none;font-size:13px;font-weight:700;}</style></head>'
     + '<body><div class="card">'
-    + '<h1>API Sistem Awan Aktif ✓</h1>'
+    + '<h1>API Sistem Awan Aktif ✓ (v' + BACKEND_VERSION + ')</h1>'
     + '<p><strong>' + escapeHtml_(APP_NAME) + '</strong><br>' + escapeHtml_(SCHOOL_NAME) + '</p>'
     + '<p>Google Apps Script ini sedia menerima sambungan daripada aplikasi HTML anda (Pilihan B). Jika anda mahu aplikasi dibuka terus di pautan ini, tambah fail HTML bernama <strong>index</strong> dalam editor Apps Script.</p>'
     + '<a class="btn" href="' + db.ss.getUrl() + '" target="_blank">Buka Google Sheet</a>'
@@ -1395,8 +1442,10 @@ function apiPing() {
   var state = readState_(db);
   return {
     ok: true,
+    version: BACKEND_VERSION,
     appName: APP_NAME,
     schoolName: SCHOOL_NAME,
+    timezone: getTz_(),
     sectionCount: state.sections.length,
     updatedAt: state.updatedAt,
     sheetUrl: db.ss.getUrl(),
@@ -1409,6 +1458,7 @@ function apiGetState() {
   var folder = ensureDriveFolder_();
   return {
     ok: true,
+    version: BACKEND_VERSION,
     state: readState_(db),
     sheetUrl: db.ss.getUrl(),
     folderUrl: folder.getUrl()
@@ -1668,6 +1718,25 @@ function ensureDriveFolder_() {
   return created;
 }
 
+function getTz_() {
+  try {
+    return Session.getScriptTimeZone() || 'Asia/Kuala_Lumpur';
+  } catch (e) {
+    return 'Asia/Kuala_Lumpur';
+  }
+}
+
+function cellToString_(key, val) {
+  if (val === null || val === undefined) return '';
+  if (val instanceof Date) {
+    if (key === 'meetingDate') {
+      return Utilities.formatDate(val, getTz_(), 'yyyy-MM-dd');
+    }
+    return val.toISOString();
+  }
+  return String(val);
+}
+
 function readState_(db) {
   var defaults = buildDefaultState_();
   var cfg = defaults.config;
@@ -1679,7 +1748,7 @@ function readState_(db) {
     : [];
   cfgRows.forEach(function (r) {
     var k = String(r[0] || '').trim();
-    var v = r[1] === null || r[1] === undefined ? '' : String(r[1]);
+    var v = cellToString_(k, r[1]);
     if (!k) return;
     if (k === 'version') version = Number(v) || 3;
     else if (k === 'updatedAt') updatedAt = v || updatedAt;
@@ -1693,9 +1762,11 @@ function readState_(db) {
     .filter(function (r) { return String(r[0] || '').trim() !== ''; })
     .sort(function (a, b) { return (Number(a[1]) || 0) - (Number(b[1]) || 0); })
     .map(function (r) {
+      var rawCode = String(r[2] === null || r[2] === undefined ? '' : r[2]).trim();
+      if (/^\d$/.test(rawCode)) rawCode = '0' + rawCode;
       return {
         id: String(r[0] || ''),
-        code: String(r[2] || ''),
+        code: rawCode,
         title: String(r[3] || ''),
         subtitle: String(r[4] || ''),
         category: String(r[5] || 'Umum'),
@@ -1737,7 +1808,10 @@ function writeState_(db, state) {
   if (db.cfgSheet.getLastRow() >= 2) {
     db.cfgSheet.getRange(2, 1, db.cfgSheet.getLastRow() - 1, 2).clearContent();
   }
-  db.cfgSheet.getRange(2, 1, cfgData.length, 2).setValues(cfgData);
+  // Format lajur B sebagai teks tulen supaya tarikh (2026-12-30) & tahun tidak ditukar oleh Sheets
+  var cfgRange = db.cfgSheet.getRange(2, 1, cfgData.length, 2);
+  db.cfgSheet.getRange(2, 2, cfgData.length, 1).setNumberFormat('@');
+  cfgRange.setValues(cfgData);
 
   if (db.secSheet.getLastRow() >= 2) {
     db.secSheet.getRange(2, 1, db.secSheet.getLastRow() - 1, 15).clearContent();
@@ -1763,6 +1837,10 @@ function writeState_(db, state) {
         Number(s.fileSize) || 0
       ];
     });
+    // Format lajur teks (id, code, visible, urls, driveFileId, fileName) supaya "01" tidak bertukar jadi 1
+    db.secSheet.getRange(2, 1, rows.length, 1).setNumberFormat('@');
+    db.secSheet.getRange(2, 3, rows.length, 1).setNumberFormat('@');
+    db.secSheet.getRange(2, 11, rows.length, 4).setNumberFormat('@');
     db.secSheet.getRange(2, 1, rows.length, 15).setValues(rows);
   }
   SpreadsheetApp.flush();
@@ -1864,8 +1942,8 @@ function buildDefaultState_() {
 
       /* ---------------------------------------------------------
          1. PEMALAR & TETAPAN AWAN LALAI
-         Jika guna GitHub Pages, anda boleh tampal URL Web App /exec
-         terus di bawah (ATAU isi melalui Panel Admin -> Sistem Awan).
+         Jika guna GitHub Pages (Pilihan B), anda boleh tampal URL Web App
+         (/exec) di bawah supaya semua guru terus bersambung secara automatik.
          --------------------------------------------------------- */
       const DEFAULT_CLOUD_GAS_URL = '';
       const DEFAULT_ADMIN_PASSCODE = '24524';
@@ -1899,6 +1977,7 @@ function buildDefaultState_() {
         cloudUp: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>',
         cloudDown: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/></svg>',
         sync: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>',
+        share: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>',
         megaphone: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>',
         lock: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4"/></svg>',
         unlock: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path stroke-linecap="round" d="M8 11V7a4 4 0 017.87-1"/></svg>',
@@ -2017,6 +2096,7 @@ function buildDefaultState_() {
           autoSync: true,
           connected: false,
           syncing: false,
+          backendVersion: '',
           lastSyncAt: '',
           sheetUrl: '',
           folderUrl: '',
@@ -2163,8 +2243,20 @@ function buildDefaultState_() {
             hour: '2-digit', minute: '2-digit'
           });
         } catch (err) {
-          return iso;
+          return String(iso);
         }
+      }
+
+      function normalizeDateStr(val) {
+        if (!val) return '';
+        const s = String(val).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const d = new Date(s);
+        if (isNaN(d.getTime())) return '';
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
       }
 
       function extractGdriveId(url) {
@@ -2219,29 +2311,58 @@ function buildDefaultState_() {
         }
       }
 
+      function getShareUrl() {
+        if (CloudAPI.detectMode() === 'webapp' && /^https?:/.test(location.protocol)) {
+          return location.href.split('#')[0];
+        }
+        if (CloudAPI.isValidUrl(App.cloud.gasUrl)) {
+          return App.cloud.gasUrl.trim();
+        }
+        return location.href.split('#')[0];
+      }
+
+      function handleShareLink() {
+        const link = getShareUrl();
+        if (!link || link.startsWith('file:')) {
+          showToast('Muat naik ke Google Apps Script atau GitHub Pages dahulu untuk mendapatkan pautan kongsi.', 'warn');
+          return;
+        }
+        if (copyTextSafe(link)) {
+          showToast('Pautan buku digital disalin! Sedia ditampal ke WhatsApp guru.', 'success');
+        } else {
+          showToast('Gagal menyalin pautan secara automatik.', 'error');
+        }
+      }
+
       function normalizeState(raw) {
         const def = createDefaultState();
         if (!raw || !raw.config || !Array.isArray(raw.sections)) return def;
+        const cfg = Object.assign({}, def.config, raw.config);
+        cfg.meetingDate = normalizeDateStr(cfg.meetingDate);
         return {
           version: Number(raw.version) || 3,
           updatedAt: raw.updatedAt || new Date().toISOString(),
-          config: Object.assign({}, def.config, raw.config),
-          sections: raw.sections.map((s, idx) => ({
-            id: s.id || ('sec-' + (idx + 1)),
-            code: s.code || String(idx + 1).padStart(2, '0'),
-            title: s.title || 'Bahagian Tanpa Tajuk',
-            subtitle: s.subtitle || '',
-            category: s.category || 'Umum',
-            color: s.color || 'emerald',
-            icon: s.icon || 'book',
-            visible: s.visible !== false,
-            sourceType: s.sourceType || 'demo',
-            pdfUrl: s.pdfUrl || '',
-            gdriveUrl: s.gdriveUrl || '',
-            driveFileId: s.driveFileId || extractGdriveId(s.gdriveUrl || ''),
-            fileName: s.fileName || '',
-            fileSize: Number(s.fileSize) || 0
-          }))
+          config: cfg,
+          sections: raw.sections.map((s, idx) => {
+            let code = String(s.code ?? String(idx + 1).padStart(2, '0')).trim();
+            if (/^\d$/.test(code)) code = '0' + code;
+            return {
+              id: s.id || ('sec-' + (idx + 1)),
+              code,
+              title: s.title || 'Bahagian Tanpa Tajuk',
+              subtitle: s.subtitle || '',
+              category: s.category || 'Umum',
+              color: s.color || 'emerald',
+              icon: s.icon || 'book',
+              visible: s.visible !== false,
+              sourceType: s.sourceType || 'demo',
+              pdfUrl: s.pdfUrl || '',
+              gdriveUrl: s.gdriveUrl || '',
+              driveFileId: s.driveFileId || extractGdriveId(s.gdriveUrl || ''),
+              fileName: s.fileName || '',
+              fileSize: Number(s.fileSize) || 0
+            };
+          })
         };
       }
 
@@ -2541,10 +2662,12 @@ function buildDefaultState_() {
 
           // Inside Cloud Tab
           const modeBadge = document.getElementById('cloudModeBadge');
+          const verBadge = document.getElementById('cloudVersionBadge');
           const descEl = document.getElementById('cloudStatusDesc');
           const nativeNote = document.getElementById('cloudNativeNotice');
           const urlSec = document.getElementById('cloudUrlSection');
           const discBtn = document.getElementById('cloudDisconnectBtn');
+          const snipBtn = document.getElementById('gasSnippetCopyBtn');
           const passSec = document.getElementById('cloudPassSection');
           const lastSyncLbl = document.getElementById('cloudLastSyncLabel');
 
@@ -2552,12 +2675,32 @@ function buildDefaultState_() {
             modeBadge.textContent = badgeText;
             modeBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}`;
           }
+          if (verBadge) {
+            verBadge.classList.toggle('hidden', !App.cloud.backendVersion);
+            if (App.cloud.backendVersion) verBadge.textContent = `Backend v${App.cloud.backendVersion}`;
+          }
           if (descEl) descEl.textContent = desc;
           if (nativeNote) nativeNote.classList.toggle('hidden', mode !== 'native');
           if (urlSec) urlSec.classList.toggle('hidden', mode === 'native');
           if (discBtn) discBtn.classList.toggle('hidden', mode !== 'webapp');
+          if (snipBtn) snipBtn.classList.toggle('hidden', mode !== 'webapp');
           if (passSec) passSec.classList.toggle('hidden', !configured);
           if (lastSyncLbl) lastSyncLbl.textContent = App.cloud.lastSyncAt ? `Segerak terakhir: ${formatTimeShort(App.cloud.lastSyncAt)}` : 'Belum pernah disegerakkan';
+
+          // 3-step tracker visual feedback
+          const step3Num = document.getElementById('cloudStep3Num');
+          const step3Txt = document.getElementById('cloudStep3Text');
+          if (step3Num && step3Txt) {
+            if (configured && connected) {
+              step3Num.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0';
+              step3Num.textContent = '✓';
+              step3Txt.textContent = 'Sistem Awan Aktif & Bersambung!';
+            } else {
+              step3Num.className = 'w-5 h-5 rounded-full bg-slate-400 text-white font-bold flex items-center justify-center shrink-0';
+              step3Num.textContent = '3';
+              step3Txt.innerHTML = 'Sambung URL <strong>/exec</strong> &amp; Uji';
+            }
+          }
 
           // Sheet & Drive Quick Links
           const ql = document.getElementById('cloudQuickLinks');
@@ -2592,6 +2735,7 @@ function buildDefaultState_() {
               throw new Error((res && res.error) || 'Ujian sambungan gagal.');
             }
             App.cloud.connected = true;
+            App.cloud.backendVersion = res.version || '';
             App.cloud.sheetUrl = res.sheetUrl || App.cloud.sheetUrl;
             App.cloud.folderUrl = res.folderUrl || App.cloud.folderUrl;
             saveCloudPrefs();
@@ -2622,12 +2766,12 @@ function buildDefaultState_() {
             }
             const cloudState = normalizeState(res.state);
             App.cloud.connected = true;
+            App.cloud.backendVersion = res.version || App.cloud.backendVersion;
             App.cloud.lastSyncAt = new Date().toISOString();
             App.cloud.sheetUrl = res.sheetUrl || App.cloud.sheetUrl;
             App.cloud.folderUrl = res.folderUrl || App.cloud.folderUrl;
             saveCloudPrefs();
 
-            // Terapkan data awan jika diminta secara paksa atau awan lebih baharu/tiada cache
             const localTime = App.state && App.state.updatedAt ? new Date(App.state.updatedAt).getTime() : 0;
             const cloudTime = cloudState.updatedAt ? new Date(cloudState.updatedAt).getTime() : 0;
             if (opts.force || !opts.onlyIfNewer || cloudTime >= localTime) {
@@ -2982,8 +3126,9 @@ function buildDefaultState_() {
          8. PAPARAN KULIT BUKU & PERPUSTAKAAN (COVER & LIBRARY)
          --------------------------------------------------------- */
       function computeMeetingCountdown(dateStr) {
-        if (!dateStr) return null;
-        const target = new Date(dateStr + 'T00:00:00');
+        const norm = normalizeDateStr(dateStr);
+        if (!norm) return null;
+        const target = new Date(norm + 'T00:00:00');
         if (isNaN(target.getTime())) return null;
         const now = new Date();
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -2991,7 +3136,35 @@ function buildDefaultState_() {
         const formatted = target.toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
         if (diffDays < 0) return null;
         if (diffDays === 0) return { label: `Hari Ini • ${formatted}`, urgent: true };
+        if (diffDays === 1) return { label: `Esok! • Mesyuarat (${formatted})`, urgent: true };
         return { label: `${diffDays} hari lagi • Mesyuarat (${formatted})`, urgent: diffDays <= 7 };
+      }
+
+      function renderCoverLogo(logoUrl) {
+        const logoWrap = document.getElementById('coverLogoWrap');
+        logoWrap.innerHTML = '';
+        const trimmed = (logoUrl || '').trim();
+        if (!trimmed) {
+          logoWrap.innerHTML = OFFICIAL_EMBLEM_SVG;
+          return;
+        }
+        const img = document.createElement('img');
+        img.src = trimmed;
+        img.alt = 'Logo Sekolah';
+        img.className = 'w-full h-full object-contain rounded-full';
+
+        // Cuba pautan sandaran Google Drive dahulu sebelum jatuh kembali ke SVG rasmi
+        let triedDriveFallback = false;
+        img.addEventListener('error', () => {
+          const driveId = extractGdriveId(trimmed) || (trimmed.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/) || [])[1] || '';
+          if (!triedDriveFallback && driveId) {
+            triedDriveFallback = true;
+            img.src = `https://drive.google.com/uc?export=view&id=${driveId}`;
+            return;
+          }
+          logoWrap.innerHTML = OFFICIAL_EMBLEM_SVG;
+        });
+        logoWrap.appendChild(img);
       }
 
       function renderCover() {
@@ -3019,13 +3192,7 @@ function buildDefaultState_() {
           pill.classList.add('hidden');
         }
 
-        const logoWrap = document.getElementById('coverLogoWrap');
-        if (cfg.logoUrl && cfg.logoUrl.trim()) {
-          window.__fallbackEmblem = OFFICIAL_EMBLEM_SVG;
-          logoWrap.innerHTML = `<img src="${escapeHtml(cfg.logoUrl)}" alt="Logo Sekolah" class="w-full h-full object-contain rounded-full" onerror="this.style.display='none'; this.parentElement.innerHTML = window.__fallbackEmblem;" />`;
-        } else {
-          logoWrap.innerHTML = OFFICIAL_EMBLEM_SVG;
-        }
+        renderCoverLogo(cfg.logoUrl);
 
         const fullDisplay = title.includes(year) ? title : `${title} ${year}`;
         document.title = `${fullDisplay} — ${school}`;
@@ -3273,6 +3440,7 @@ function buildDefaultState_() {
         matches: [],
         activeMatchIdx: -1,
         lastQuery: '',
+        _searchToken: 0,
         observer: null,
         laserActive: false,
         thumbVisible: false,
@@ -3305,7 +3473,6 @@ function buildDefaultState_() {
           const fileId = sec.driveFileId || extractGdriveId(sec.gdriveUrl || '');
           this.currentDriveFileId = isDriveBased ? fileId : '';
 
-          // Jika sumber Google Drive & tidak dipaksa buka melalui PDF.js
           if (isDriveBased && !opts.forcePdfJs) {
             this.showDriveEmbed(sec, fileId);
             return;
@@ -3354,7 +3521,6 @@ function buildDefaultState_() {
                 }
                 const bytes = base64ToUint8Array(res.base64);
                 const blob = new Blob([bytes], { type: 'application/pdf' });
-                // Simpan cache tempatan supaya buka kali kedua serta-merta
                 StorageDB.saveFile(cacheKey, blob, res.fileName || sec.fileName || `${sec.title}.pdf`).catch(() => {});
                 this.currentDownloadBlobUrl = URL.createObjectURL(blob);
                 this.currentDownloadName = res.fileName || sec.fileName || `${sec.title}.pdf`;
@@ -3429,6 +3595,7 @@ function buildDefaultState_() {
         },
 
         resetViewerState() {
+          this._searchToken++;
           if (this.observer) {
             this.observer.disconnect();
             this.observer = null;
@@ -3584,12 +3751,14 @@ function buildDefaultState_() {
 
         async renderPage(pNum) {
           if (!this.pdfDoc || this.renderedPages.has(pNum)) return;
+          const doc = this.pdfDoc;
           const entry = this.pageContainers.find((c) => c.pageNum === pNum);
           if (!entry) return;
           this.renderedPages.add(pNum);
 
           try {
-            const page = await this.pdfDoc.getPage(pNum);
+            const page = await doc.getPage(pNum);
+            if (this.pdfDoc !== doc) return;
             const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
             const viewport = page.getViewport({ scale: this.scale });
             const canvas = entry.canvas;
@@ -3610,24 +3779,28 @@ function buildDefaultState_() {
             ctx.fillRect(0, 0, viewport.width, viewport.height);
 
             await page.render({ canvasContext: ctx, viewport }).promise;
-            this.applyHighlightsToPage(pNum, viewport, entry.hl);
+            if (this.pdfDoc !== doc) return;
+            this.applyHighlightsToPage(pNum, viewport, entry.hl, false);
           } catch (err) {
             this.renderedPages.delete(pNum);
           }
         },
 
         async getPageTextItems(pNum) {
+          if (!this.pdfDoc) return [];
           if (this.textCache.has(pNum)) return this.textCache.get(pNum);
-          const page = await this.pdfDoc.getPage(pNum);
+          const doc = this.pdfDoc;
+          const page = await doc.getPage(pNum);
+          if (this.pdfDoc !== doc) return [];
           const content = await page.getTextContent();
           this.textCache.set(pNum, content.items || []);
           return content.items || [];
         },
 
-        async applyHighlightsToPage(pNum, viewport, layer) {
+        async applyHighlightsToPage(pNum, viewport, layer, scrollToActive = false) {
           layer.innerHTML = '';
           const query = this.lastQuery.trim().toLowerCase();
-          if (!query) return;
+          if (!query || !this.pdfDoc) return;
 
           const items = await this.getPageTextItems(pNum);
           let localIdx = 0;
@@ -3658,7 +3831,7 @@ function buildDefaultState_() {
               mark.style.height = `${fontHeight * 1.15}px`;
               layer.appendChild(mark);
 
-              if (isActive && this.viewMode === 'continuous') {
+              if (scrollToActive && isActive && this.viewMode === 'continuous') {
                 mark.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
               }
               localIdx++;
@@ -3667,17 +3840,22 @@ function buildDefaultState_() {
           });
         },
 
-        async refreshAllHighlights() {
+        async refreshAllHighlights(scrollToActive = false) {
+          if (!this.pdfDoc) return;
+          const doc = this.pdfDoc;
           for (const pc of this.pageContainers) {
+            if (this.pdfDoc !== doc) return;
             if (this.renderedPages.has(pc.pageNum)) {
-              const page = await this.pdfDoc.getPage(pc.pageNum);
+              const page = await doc.getPage(pc.pageNum);
+              if (this.pdfDoc !== doc) return;
               const viewport = page.getViewport({ scale: this.scale });
-              await this.applyHighlightsToPage(pc.pageNum, viewport, pc.hl);
+              await this.applyHighlightsToPage(pc.pageNum, viewport, pc.hl, scrollToActive);
             }
           }
         },
 
         async runSearch(rawQuery) {
+          const token = ++this._searchToken;
           const query = rawQuery.trim();
           this.lastQuery = query;
           this.matches = [];
@@ -3691,7 +3869,7 @@ function buildDefaultState_() {
             countEl.textContent = '';
             listBtn.classList.add('hidden');
             drop.classList.add('hidden');
-            await this.refreshAllHighlights();
+            await this.refreshAllHighlights(false);
             return;
           }
 
@@ -3700,6 +3878,7 @@ function buildDefaultState_() {
 
           for (let p = 1; p <= this.totalPages; p++) {
             const items = await this.getPageTextItems(p);
+            if (token !== this._searchToken || !this.pdfDoc) return;
             const joined = items.map((it) => it.str).join(' ');
             let matchInPage = 0;
 
@@ -3718,12 +3897,14 @@ function buildDefaultState_() {
             });
           }
 
+          if (token !== this._searchToken) return;
+
           if (this.matches.length === 0) {
             countEl.textContent = '0';
             listBtn.classList.add('hidden');
             drop.classList.add('hidden');
             showToast(`Tiada padanan untuk "${query}" dalam PDF ini.`, 'info');
-            await this.refreshAllHighlights();
+            await this.refreshAllHighlights(false);
             return;
           }
 
@@ -3761,7 +3942,7 @@ function buildDefaultState_() {
           document.getElementById('pdfSearchCount').textContent = `${this.activeMatchIdx + 1}/${this.matches.length}`;
           const target = this.matches[this.activeMatchIdx];
           await this.goToPage(target.pageNum);
-          await this.refreshAllHighlights();
+          await this.refreshAllHighlights(true);
           this.renderSearchDropdown(this.lastQuery);
         },
 
@@ -3831,7 +4012,9 @@ function buildDefaultState_() {
           this.thumbVisible = !this.thumbVisible;
           side.classList.toggle('hidden', !this.thumbVisible);
           if (this.thumbVisible && side.childElementCount === 0 && this.pdfDoc) {
+            const doc = this.pdfDoc;
             for (let p = 1; p <= this.totalPages; p++) {
+              if (this.pdfDoc !== doc || !this.thumbVisible) return;
               const card = document.createElement('button');
               card.type = 'button';
               card.dataset.thumbPage = String(p);
@@ -3846,11 +4029,14 @@ function buildDefaultState_() {
               card.addEventListener('click', () => this.goToPage(p));
               side.appendChild(card);
 
-              const page = await this.pdfDoc.getPage(p);
-              const vp = page.getViewport({ scale: 0.25 });
-              c.width = vp.width;
-              c.height = vp.height;
-              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+              try {
+                const page = await doc.getPage(p);
+                if (this.pdfDoc !== doc) return;
+                const vp = page.getViewport({ scale: 0.25 });
+                c.width = vp.width;
+                c.height = vp.height;
+                await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+              } catch (e) {}
             }
             this.highlightActiveThumb();
           }
@@ -3978,7 +4164,6 @@ function buildDefaultState_() {
                 valid = !!(res && res.ok && res.valid);
                 if (valid) App.cloud.connected = true;
               } catch (netErr) {
-                // Jika luar talian, benarkan semakan kata laluan lalai untuk akses lokal sahaja
                 valid = (input === DEFAULT_ADMIN_PASSCODE);
                 if (valid) {
                   showToast('Mod luar talian: log masuk menggunakan akses lokal.', 'warn');
@@ -4209,7 +4394,6 @@ function buildDefaultState_() {
           document.getElementById('secSaveProgress').classList.add('hidden');
           document.getElementById('saveSectionSubmitBtn').disabled = false;
 
-          // Info fail lokal
           const upInfo = document.getElementById('secUploadedInfo');
           if (sec && sec.sourceType === 'upload' && sec.fileName) {
             document.getElementById('secUploadedName').textContent = `Fail lokal: ${sec.fileName}`;
@@ -4218,7 +4402,6 @@ function buildDefaultState_() {
             upInfo.classList.add('hidden');
           }
 
-          // Info fail awan Google Drive
           const cloudInfo = document.getElementById('secCloudUploadedInfo');
           if (sec && sec.sourceType === 'cloud' && sec.fileName) {
             document.getElementById('secCloudUploadedName').textContent = `Google Drive: ${sec.fileName}${sec.fileSize ? ' (' + formatBytes(sec.fileSize) + ')' : ''}`;
@@ -4252,8 +4435,9 @@ function buildDefaultState_() {
           App.editingSectionSrcType = type;
           document.querySelectorAll('.src-type-btn').forEach((btn) => {
             const active = btn.dataset.srcType === type;
-            btn.className = `src-type-btn py-2 px-1.5 rounded-lg border transition ${type === 'demo' && btn.dataset.srcType === 'demo' ? 'col-span-2 sm:col-span-1 ' : ''}${btn.dataset.srcType === 'demo' ? 'col-span-2 sm:col-span-1 ' : ''}${active ? 'bg-emerald-700 text-white border-emerald-700' : 'hover:bg-amber-50 dark:hover:bg-slate-800'}`;
-            if (!active) btn.style.borderColor = 'var(--paper-border)';
+            const spanClass = btn.dataset.srcType === 'demo' ? 'col-span-2 sm:col-span-1 ' : '';
+            btn.className = `src-type-btn py-2 px-1.5 rounded-lg border transition ${spanClass}${active ? 'bg-emerald-700 text-white border-emerald-700' : 'hover:bg-amber-50 dark:hover:bg-slate-800'}`;
+            btn.style.borderColor = active ? '' : 'var(--paper-border)';
           });
           document.getElementById('srcPanelCloud').classList.toggle('hidden', type !== 'cloud');
           document.getElementById('srcPanelUpload').classList.toggle('hidden', type !== 'upload');
@@ -4297,9 +4481,7 @@ function buildDefaultState_() {
                 progBox.classList.remove('hidden');
                 progTxt.textContent = `Sedang memuat naik "${App.pendingCloudPdfFile.name}" ke Google Drive...`;
                 const upRes = await CloudAPI.uploadPdfFile(App.pendingCloudPdfFile, code);
-                // Simpan salinan cache pantas untuk pembentangan segera
                 StorageDB.saveFile(`cloud-${upRes.fileId}`, App.pendingCloudPdfFile, upRes.fileName).catch(() => {});
-                // Padam fail Drive lama jika diganti
                 if (existing && existing.sourceType === 'cloud' && existing.driveFileId && existing.driveFileId !== upRes.fileId) {
                   CloudAPI.call('deleteDriveFile', { fileId: existing.driveFileId }).catch(() => {});
                 }
@@ -4389,7 +4571,7 @@ function buildDefaultState_() {
           document.getElementById('cfgTitle').value = cfg.title || '';
           document.getElementById('cfgSchool').value = cfg.schoolName || '';
           document.getElementById('cfgYear').value = cfg.year || '';
-          document.getElementById('cfgMeetingDate').value = cfg.meetingDate || '';
+          document.getElementById('cfgMeetingDate').value = normalizeDateStr(cfg.meetingDate);
           document.getElementById('cfgMeetingNote').value = cfg.meetingNote || '';
           document.getElementById('cfgSubtitle').value = cfg.subtitle || '';
           document.getElementById('cfgLogoUrl').value = cfg.logoUrl || '';
@@ -4405,7 +4587,6 @@ function buildDefaultState_() {
         },
         buildExportPayload() {
           const clone = JSON.parse(JSON.stringify(App.state));
-          // Sertakan URL Web App Google Script (TIDAK termasuk kata laluan admin)
           if (CloudAPI.detectMode() === 'webapp' && App.cloud.gasUrl) {
             clone.cloudGasUrl = App.cloud.gasUrl.trim();
           }
@@ -4459,9 +4640,11 @@ function buildDefaultState_() {
       }
 
       function injectStaticIcons() {
+        document.getElementById('coverShareIcon').innerHTML = ICONS.share;
         document.getElementById('coverAdminIcon').innerHTML = ICONS.lock;
         document.getElementById('openBookIcon').innerHTML = ICONS.bookOpen;
         document.getElementById('navHomeIcon').innerHTML = ICONS.home;
+        document.getElementById('libShareIcon').innerHTML = ICONS.share;
         document.getElementById('libSyncIcon').innerHTML = ICONS.sync;
         document.getElementById('announceIcon').innerHTML = ICONS.megaphone;
         document.getElementById('adminBannerShield').innerHTML = ICONS.shield;
@@ -4506,7 +4689,9 @@ function buildDefaultState_() {
       }
 
       function bindEvents() {
-        // Tema & Cover Navigation
+        // Tema, Kongsi & Cover Navigation
+        document.getElementById('coverShareBtn').addEventListener('click', handleShareLink);
+        document.getElementById('libShareBtn').addEventListener('click', handleShareLink);
         document.getElementById('coverThemeBtn').addEventListener('click', toggleDarkMode);
         document.getElementById('libThemeBtn').addEventListener('click', toggleDarkMode);
         document.getElementById('openBookBtn').addEventListener('click', () => switchToLibrary(true));
@@ -4794,7 +4979,7 @@ function buildDefaultState_() {
           cfg.title = document.getElementById('cfgTitle').value.trim() || APP_TITLE_BASE;
           cfg.schoolName = document.getElementById('cfgSchool').value.trim() || APP_SCHOOL_DEFAULT;
           cfg.year = document.getElementById('cfgYear').value.trim() || '2027';
-          cfg.meetingDate = document.getElementById('cfgMeetingDate').value;
+          cfg.meetingDate = normalizeDateStr(document.getElementById('cfgMeetingDate').value);
           cfg.meetingNote = document.getElementById('cfgMeetingNote').value.trim();
           cfg.subtitle = document.getElementById('cfgSubtitle').value.trim();
           cfg.logoUrl = document.getElementById('cfgLogoUrl').value.trim();
@@ -4852,10 +5037,19 @@ function buildDefaultState_() {
             false
           );
         });
+        document.getElementById('gasSnippetCopyBtn').addEventListener('click', () => {
+          const line = `const DEFAULT_CLOUD_GAS_URL = '${(App.cloud.gasUrl || '').trim()}';`;
+          if (copyTextSafe(line)) {
+            showToast('Baris DEFAULT_CLOUD_GAS_URL disalin! Gantikan dalam index.html untuk sambungan automatik GitHub Pages.', 'success');
+          } else {
+            showToast('Gagal menyalin baris kod.', 'error');
+          }
+        });
         document.getElementById('cloudDisconnectBtn').addEventListener('click', () => {
           showConfirm('Putuskan Sambungan Awan?', 'Aplikasi akan kembali ke Mod Lokal pada peranti ini (data di Google Sheet & Drive tidak dipadam).', () => {
             App.cloud.gasUrl = '';
             App.cloud.connected = false;
+            App.cloud.backendVersion = '';
             App.cloud.lastError = '';
             saveCloudPrefs();
             document.getElementById('cloudGasUrlInput').value = '';
@@ -5072,7 +5266,6 @@ function buildDefaultState_() {
           StorageDB.writeJSON(STORAGE_KEY, App.state);
         } else if (localState) {
           App.state = normalizeState(localState);
-          // Kemas kini tajuk asal versi lama ("dan") kepada format rasmi ("&") jika belum diubah suai
           if (App.state.config.title === 'Buku Digital Pengurusan Takwim dan Organisasi') {
             App.state.config.title = APP_TITLE_BASE;
           }
@@ -5085,9 +5278,9 @@ function buildDefaultState_() {
         renderCover();
         bindEvents();
 
-        // 2. Segerak automatik di latar belakang jika Sistem Awan Google aktif
+        // 2. Segerak automatik dari Awan Google sebagai sumber rasmi utama untuk guru
         if (CloudAPI.isConfigured()) {
-          CloudAPI.pullState({ silent: true, onlyIfNewer: true });
+          CloudAPI.pullState({ silent: true, force: true });
         }
       }
 
